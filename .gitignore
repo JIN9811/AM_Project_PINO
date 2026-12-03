@@ -20,6 +20,8 @@ node_modules/
 !deliverables/reports/MAS560_Report_EN.pdf
 !deliverables/scripts/MAS560_Speaker_Script_KO.pdf
 !deliverables/scripts/MAS560_Speaker_Script_EN.pdf
+!deliverables/slides/MAS560_Conference_KO.pdf
+!deliverables/slides/MAS560_Conference_EN.pdf
 .chart-data-*/
 .DS_Store
 Thumbs.db
