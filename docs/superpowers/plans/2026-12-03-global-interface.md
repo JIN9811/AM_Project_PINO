@@ -20,13 +20,13 @@ Original src files and prior results remain byte-identical. No FEM training targ
 ### Task 1: Model and tests
 Files: experiments/global_interface/model.py, tests/test_global_interface.py.
 Interface: CorrectionBasis(kind, variant, local_rank=4, global_rank=4, width=32), rank/level attributes and forward(a, xy, phase=None) compatible with original Predictor.
-- [ ] Write and run initially failing tests for boundaries/jumps, derivatives, conditioning, global support and QR backward.
-- [ ] Implement local and global bases; run the full tests.
+- [x] Write and run initially failing tests for boundaries/jumps, derivatives, conditioning, global support and QR backward.
+- [x] Implement local and global bases; run the full tests.
 
 ### Task 2: Training and evaluation
 Files: experiments/global_interface/run.py, evaluate.py, configs/global_interface.json.
-- [ ] Implement reproducible GPU training, independent physics validation, periodic checkpoints, resume and progress records.
-- [ ] Smoke train/reload both physics and all variants; verify finite gradients and immutable base weights.
+- [x] Implement reproducible GPU training, independent physics validation, periodic checkpoints, resume and progress records.
+- [x] Smoke train/reload both physics and all variants; verify finite gradients and immutable base weights.
 - [ ] Execute 3,000 + 3,000 steps for all variants and correction seeds 7,17,27.
 - [ ] Evaluate against identical fine FEM cases; recompute summary from raw records.
 
@@ -38,3 +38,11 @@ Files: experiments/global_interface/report.py, docs/GLOBAL_INTERFACE_KO.md, resu
 
 ## Execution ledger
 2026-12-03: Clean baseline validation passed (140,000 losses, 672 summary values). Ruling: use a feature branch in the user-prioritized desktop checkout; no checkout relocation. User already authorized implementation and publication, so no additional approval gate. Another GPU training is active and will not be stopped. Equal-step primary comparisons, measured wall time reported with GPU contention caveat.
+
+Task 1 complete: five numerical tests pass; original local-template equivalence, eight-field boundary/jump constraints, finite-difference spatial derivatives, global support/conditioning, and QR-only gradient path. Commit cbfe326 records the numerical training implementation used by the active process.
+
+Task 2 in progress: 54,000-step GPU run started 2026-12-03 18:03 KST. Completed initial 2-step smoke runs for all variants, including save/reload. A/seed7 completed 6,000 steps and initial 16-case FEM comparison; all three variants and correction seeds remain required.
+
+Independent review found no model/objective defects; direct assembled residual agrees with the training objective to 9.4e-10. Fixed important recovery/provenance findings with atomic checkpoint writes, pinned identities and atomic per-case evaluation bundles. Added interruption/manifest regression tests. Corrected coarse-reference thermal stress interpolation without touching original sources. Expanded all-metric seed aggregates and inherited High training cost reporting. Ten tests pass after fixes.
+
+Ruling: active uninterrupted trainer continues using cbfe326; changes to the runner concern storage/recovery only. Its exact executed source SHA and commit are recorded, and no model/objective/sampler/optimizer changes are made during the run. Numerical comparisons retain the prescribed budgets. Cost: future recovery hardening does not retroactively protect an old in-process checkpoint write; all saved artifacts are checked before publication.

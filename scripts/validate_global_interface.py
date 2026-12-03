@@ -1,0 +1,96 @@
+"""Standard-library audit of completed global/interface ablation evidence."""
+import csv
+import hashlib
+import json
+import math
+from pathlib import Path
+import statistics
+import sys
+import zipfile
+
+ROOT=Path(__file__).resolve().parents[1]
+KEYS=['global_T','global_q','global_u','global_s','near_q','near_s','setup_seconds','field_seconds']
+
+
+def read_csv(path):
+    with path.open(encoding='utf-8-sig',newline='') as f: return list(csv.DictReader(f))
+
+
+def checkpoint_payload(path):
+    """Compare tensor archives while ignoring the outer torch.save filename."""
+    with zipfile.ZipFile(path) as z:
+        return {n.split('/',1)[1]:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()}
+
+
+def validate(run):
+    cfg=json.loads((run/'config.json').read_text()); ev=run/'evaluation'
+    meta=json.loads((ev/'metadata.json').read_text()); assert meta['status']=='completed'
+    ecfg=json.loads((ev/'evaluation_config.json').read_text())
+    models=[('low',7),('high',7),('proposed',7)]+[(m,s) for m in cfg['variants'] for s in cfg['seeds']]
+    assert ecfg['seeds']==cfg['seeds'] and ecfg['variants']==cfg['variants']
+    cases={c['id']:c for c in ecfg['cases']}; assert len(cases)==27+2*cfg['heldout_cases']
+    rows=read_csv(ev/'per_case.csv'); summary=read_csv(ev/'summary_by_seed.csv')
+    metric_keys=[k for k in rows[0] if k not in ['case','group','model','seed','cx','cy','radius','k_ratio','E_ratio']]
+    expected={(c,m,s) for c in cases for m,s in models}
+    assert len(rows)==len(expected)==meta['rows']
+    assert {(r['case'],r['model'],int(r['seed'])) for r in rows}==expected
+    for r in rows:
+        assert r['group']==cases[r['case']]['group']
+        for key,truth in zip(['cx','cy','radius','k_ratio','E_ratio'],cases[r['case']]['a']):
+            assert math.isclose(float(r[key]),truth,abs_tol=1e-12,rel_tol=1e-12)
+        for k,v in r.items():
+            if k not in ['case','group','model']: assert math.isfinite(float(v)),(r['case'],k)
+        for k in ['bc_T','bc_qy','bc_ux','bc_uy','bc_sxy','jump_T','jump_qn','jump_u','jump_tn']:
+            assert abs(float(r[k]))<2e-4,(r['case'],r['model'],k,r[k])
+    summary_expected={(r['group'],r['model'],r['seed']) for r in rows}
+    assert len(summary)==len(summary_expected)
+    assert {(r['group'],r['model'],r['seed']) for r in summary}==summary_expected
+    for r in summary:
+        sub=[x for x in rows if (x['group'],x['model'],x['seed'])==(r['group'],r['model'],r['seed'])]
+        assert len(sub)==int(r['n'])
+        for key in metric_keys:
+            vals=[float(x[key]) for x in sub]
+            assert math.isclose(float(r[key+'_mean']),statistics.mean(vals),abs_tol=1e-12,rel_tol=1e-10)
+            assert math.isclose(float(r[key+'_std_cases']),statistics.stdev(vals) if len(vals)>1 else 0.,abs_tol=1e-12,rel_tol=1e-10)
+    across=read_csv(ev/'summary_across_seeds.csv')
+    for r in across:
+        sub=[x for x in summary if (x['group'],x['model'])==(r['group'],r['model'])]
+        assert len(sub)==int(r['n_correction_seeds'])
+        for key in metric_keys:
+            vals=[float(x[key+'_mean']) for x in sub]
+            assert math.isclose(float(r[key+'_mean']),statistics.mean(vals),abs_tol=1e-12,rel_tol=1e-10)
+            assert math.isclose(float(r[key+'_std_seed_means']),statistics.stdev(vals) if len(vals)>1 else 0.,abs_tol=1e-12,rel_tol=1e-10)
+    loss_count=0
+    for model in cfg['variants']:
+        for seed in cfg['seeds']:
+            folder=run/f'{model}_seed{seed}'
+            for kind in ['thermal','mech']:
+                h=json.loads((folder/f'{kind}_history.json').read_text())
+                m=json.loads((folder/f'{kind}_completed.json').read_text())
+                assert len(h['loss'])==m['steps']==cfg['steps']
+                assert all(math.isfinite(v) and v>=0 for v in h['loss'])
+                best=min(h['validation'],key=lambda x:x['physics_loss'])
+                assert best['step']==m['selected_step']
+                assert best['physics_loss']==m['validation_physics_loss']
+                assert checkpoint_payload(folder/f'{kind}_best.pt')==checkpoint_payload(folder/f'{kind}_step{m["selected_step"]:05d}.pt')
+                for v in h['validation']: assert (folder/f'{kind}_step{v["step"]:05d}.pt').stat().st_size>1000
+                loss_count+=len(h['loss'])
+    for name,sha in meta['weight_sha256'].items():
+        file=ROOT/'results/gpu_10x'/Path(name).name if name.startswith('original/') else run/name
+        assert hashlib.sha256(file.read_bytes()).hexdigest()==sha,name
+    points=read_csv(ev/'point_values.csv'); assert len(points)==len(rows)*5*8==meta['point_rows']
+    point_keys={(r['case'],r['model'],int(r['seed']),int(r['point']),r['field']) for r in points}
+    assert len(point_keys)==len(points)
+    for r in points:
+        assert math.isclose(float(r['difference']),float(r['PINO'])-float(r['FEM']),abs_tol=1e-12,rel_tol=1e-9)
+        if r.get('analytic'):
+            assert abs(float(r['FEM'])-float(r['analytic']))<.005
+    refs=read_csv(ev/'reference_convergence.csv'); assert {r['case'] for r in refs}==set(cases)
+    assert len(refs)==len(cases)
+    for r in refs:
+        for k,v in r.items():
+            if k not in ['case','group']: assert math.isfinite(float(v))
+    print(f'PASS: {loss_count:,} losses; {len(rows)} evaluations; {len(summary)} seed summaries; {len(points):,} point values; {len(refs)} FEM convergence checks.')
+
+
+if __name__=='__main__': validate(Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'results/global_interface')

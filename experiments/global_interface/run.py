@@ -13,6 +13,7 @@ import torch
 from model import CorrectionBasis, ROOT, VARIANTS
 import mixed_thermoelastic_pino as mx
 import interface_basis_pino as core
+from evidence import pin_manifest, atomic_torch_save
 
 
 def save_json(path,obj):
@@ -88,6 +89,22 @@ def main():
     if device.type=='cuda' and not torch.cuda.is_available(): raise RuntimeError('CUDA unavailable')
     torch.backends.cuda.matmul.allow_tf32=False
     weights={p.name:digest(p) for p in (ROOT/'results/gpu_10x').glob('*.pt')}
+    identity=dict(config=cfg,base_sha256=weights,device=str(device),torch=torch.__version__,
+                  model_sha256=digest(Path(__file__).with_name('model.py')),
+                  numerical_sources={name:digest(ROOT/'src'/name) for name in ['mixed_thermoelastic_pino.py','interface_basis_pino.py']})
+    manifest=out/'training_manifest.json'
+    if args.resume and not manifest.exists():
+        raise ValueError('Run has no pinned manifest; verify its original provenance before migration')
+    pin_manifest(manifest,identity)
+    if (out/'training_metadata.json').exists():
+        for seed in cfg['seeds']:
+            for variant in cfg['variants']:
+                for kind in ['thermal','mech']:
+                    folder=out/f'{variant}_seed{seed}'
+                    if not (folder/f'{kind}_completed.json').exists() or not (folder/f'{kind}_best.pt').exists():
+                        raise ValueError('Final metadata exists but trained models are missing')
+        print('Training already complete; existing timings and provenance preserved.',flush=True)
+        return
     nets=load_bases(device)
     vg=torch.Generator(device=device).manual_seed(cfg['validation_seed'])
     va=mx.sample_cases(cfg['validation_cases'],device,generator=vg)
@@ -131,10 +148,10 @@ def main():
                         value=v.item(); validation.append({'step':step+1,'physics_loss':value})
                         if not math.isfinite(value): raise FloatingPointError('Invalid validation')
                         if value<best:
-                            best=value; best_step=step+1; torch.save(basis.state_dict(),folder/f'{kind}_best.pt')
-                        torch.save(basis.state_dict(),folder/f'{kind}_step{step+1:05d}.pt')
+                            best=value; best_step=step+1; atomic_torch_save(basis.state_dict(),folder/f'{kind}_best.pt')
+                        atomic_torch_save(basis.state_dict(),folder/f'{kind}_step{step+1:05d}.pt')
                         seconds=previous_seconds+time.perf_counter()-stage_start
-                        torch.save(dict(model=basis.state_dict(),optimizer=opt.state_dict(),scheduler=sched.state_dict(),
+                        atomic_torch_save(dict(model=basis.state_dict(),optimizer=opt.state_dict(),scheduler=sched.state_dict(),
                             cpu_rng=torch.get_rng_state(),cuda_rng=torch.cuda.get_rng_state() if device.type=='cuda' else None,
                             history=history,validation=validation,best=best,best_step=best_step,seconds=seconds),checkpoint)
                         save_json(folder/f'{kind}_history.json',dict(loss=history,validation=validation))

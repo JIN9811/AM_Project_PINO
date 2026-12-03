@@ -82,7 +82,8 @@ class CorrectionTests(unittest.TestCase):
             if kind=='thermal': R=mx.thermal_rows(v,dx,dy,mx.geom(self.a,p)['k'][...,None])
             else: R=mx.mech_rows(v,dx,dy,mx.geom(self.a,p)['E'][...,None])
             D=mx._flatD(R); r=torch.randn(D.shape[:2]); c=core.solve_coeff(r,D)
-            loss=(r+torch.einsum('bnr,br->bn',D,c)).square().mean(); loss.backward()
+            # Detach D here: gradients must travel through the QR coefficients.
+            loss=(r+torch.einsum('bnr,br->bn',D.detach(),c)).square().mean(); loss.backward()
             for block in [b.trace,b.interior,b.global_net]:
                 grads=[x.grad for x in block.parameters()]
                 self.assertTrue(all(g is not None and torch.isfinite(g).all() for g in grads))
