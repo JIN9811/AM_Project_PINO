@@ -1,0 +1,72 @@
+[
+  {
+    "slide": 2,
+    "name": "latex-1",
+    "latex": "\\nabla\\cdot\\mathbf q=0,\\quad \\mathbf q=-k\\nabla T",
+    "size": 23,
+    "color": "#172B3A"
+  },
+  {
+    "slide": 2,
+    "name": "latex-2",
+    "latex": "\\nabla\\cdot\\boldsymbol\\sigma=0,\\quad\\boldsymbol\\sigma=\\mathsf C:\\boldsymbol\\varepsilon-\\beta T\\mathsf I",
+    "size": 22,
+    "color": "#172B3A"
+  },
+  {
+    "slide": 2,
+    "name": "latex-3",
+    "latex": "c_x,\\ c_y,\\ R,\\ k_i/k_m,\\ E_i/E_m",
+    "size": 23,
+    "color": "#172B3A"
+  },
+  {
+    "slide": 2,
+    "name": "latex-4",
+    "latex": "T,\\ q_x,\\ q_y,\\ u_x,\\ u_y,\\ \\sigma_{xx},\\ \\sigma_{yy},\\ \\sigma_{xy}",
+    "size": 21,
+    "color": "#172B3A"
+  },
+  {
+    "slide": 6,
+    "name": "latex-5",
+    "latex": "J_T(T)=\\frac12\\int_\\Omega k\\lvert\\nabla T\\rvert^2\\,d\\Omega",
+    "size": 26,
+    "color": "#172B3A"
+  },
+  {
+    "slide": 6,
+    "name": "latex-6",
+    "latex": "J_u(\\mathbf u;T)=\\frac12\\int_\\Omega\\boldsymbol\\varepsilon:\\mathsf C:\\boldsymbol\\varepsilon\\,d\\Omega-\\int_\\Omega\\beta T\\nabla\\cdot\\mathbf u\\,d\\Omega",
+    "size": 24,
+    "color": "#172B3A"
+  },
+  {
+    "slide": 6,
+    "name": "latex-7",
+    "latex": "T_h=(1-x)+\\alpha_T[T^B-(1-x)]+\\sum_j c_j\\phi_j",
+    "size": 25,
+    "color": "#172B3A"
+  },
+  {
+    "slide": 6,
+    "name": "latex-8",
+    "latex": "\\mathbf u_h=\\alpha_u\\mathbf u^B+\\sum_j d_j\\mathbf v_j",
+    "size": 25,
+    "color": "#172B3A"
+  },
+  {
+    "slide": 6,
+    "name": "latex-9",
+    "latex": "\\frac{\\partial J}{\\partial\\mathbf c}=0\\quad\\Longrightarrow\\quad\\mathsf K\\mathbf c=-\\mathbf g",
+    "size": 27,
+    "color": "#238B85"
+  },
+  {
+    "slide": 7,
+    "name": "latex-10",
+    "latex": "e_{\\rm rel}(\\%)=100\\sqrt{\\frac{\\sum_e A_e\\lVert\\mathbf f_h-\\mathbf f_{\\rm FEM}\\rVert^2}{\\sum_e A_e\\lVert\\mathbf f_{\\rm FEM}\\rVert^2}}",
+    "size": 24,
+    "color": "#172B3A"
+  }
+]

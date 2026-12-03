@@ -1,0 +1,15 @@
+{
+  "models": {
+    "proposed": "#8B949E",
+    "high_local": "#7B9FB6",
+    "global_local": "#426A8C",
+    "conditioned": "#877496",
+    "ritz": "#238B85",
+    "ritz_only": "#B18B69"
+  },
+  "field_cmap": "viridis",
+  "difference_cmap": "RdBu_r",
+  "ink": "#172B3A",
+  "thermal": "#426A8C",
+  "mechanical": "#B18B69"
+}

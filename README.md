@@ -9,6 +9,18 @@
 
 기존 PINN 재현 프로젝트에서 출발한 별도 실험으로, 사용자가 제공한 R3 구현을 기준으로 기본 모델 학습과 추가 보정 구조를 검증합니다. FEM은 독립 SciPy P1 해석기이며 평가에 사용합니다. 코드·자료의 출처와 원 논문과의 관계는 [출처 문서](docs/PROVENANCE.md)에 명시했습니다.
 
+## 과제 제출 자료
+
+초록·서론·고찰·결론을 갖춘 **한·영 논문형 보고서 각 15쪽**, **학회 발표용 PPT 각 17장**, **비전공자용 발표 원고 각 17쪽**을 제공합니다. 본문은 이전 No.3 보고서처럼 계산 조건·비교 지표·그림·수치표·해석의 흐름으로 8개 출력과 개선의 한계를 검토합니다.
+
+| 자료 | 한국어 | English |
+|---|---|---|
+| 보고서 | [Word](deliverables/reports/MAS560_Report_KO.docx) · [PDF](deliverables/reports/MAS560_Report_KO.pdf) | [Word](deliverables/reports/MAS560_Report_EN.docx) · [PDF](deliverables/reports/MAS560_Report_EN.pdf) |
+| 발표자료 | [PowerPoint](deliverables/slides/MAS560_Conference_KO.pptx) | [PowerPoint](deliverables/slides/MAS560_Conference_EN.pptx) |
+| 상세 발표 원고 | [Word](deliverables/scripts/MAS560_Speaker_Script_KO.docx) · [PDF](deliverables/scripts/MAS560_Speaker_Script_KO.pdf) | [Word](deliverables/scripts/MAS560_Speaker_Script_EN.docx) · [PDF](deliverables/scripts/MAS560_Speaker_Script_EN.pdf) |
+
+수식은 LaTeX에서 생성한 편집 가능한 Office 수식입니다. PPT 차트·표와 Word 수식을 직접 편집할 수 있으며 머리말·꼬리말은 없습니다. [LaTeX·SVG·원자료·생성 코드](deliverables/README.md)를 함께 제공합니다.
+
 <!-- VARIATIONAL_RITZ_START -->
 ## 두 번째 개선 · Chapter 4 변분법
 
@@ -27,11 +39,11 @@
 
 **개선의 해석.** 기존 가중치는 고정되어 있습니다. 신경망 없는 변분해도 높은 정확도를 보여, 큰 개선의 상당 부분은 추가 물리 계산에서 옵니다. 신경망 기여 진폭, 대조군과의 차이, 실패했던 설정까지 보고서에 공개했습니다. 입력마다 선형계를 푸는 비용이 늘고, 법선 열유속·표면력 연속은 약형으로만 만족하므로 점별 계면 점프가 남습니다.
 
-![Chapter 4 comparison](results/variational_ritz/figures/fresh_OOD15.png)
+![Chapter 4 comparison](deliverables/figures/fresh_OOD15_KO.png)
 
 [수학적 도출과 결과 해석](docs/VARIATIONAL_RITZ_KO.md) · [실행 결과를 포함한 노트북](notebooks/Variational_Ritz_PINO.ipynb) · [전체 비교값](results/variational_ritz/per_case.csv)
 
-기존 색상을 유지하고 D는 빨강, 신경망 없는 변분해는 갈색으로 구분합니다. 두 방법 모두 추론 단계의 에너지 계산이며 새 GPU 학습 결과가 아닙니다.
+최신 제출 자료에서는 B는 청회색, D는 청록, 신경망 없는 변분해는 연갈색으로 구분합니다. 두 방법 모두 추론 단계의 에너지 계산이며 새 GPU 학습 결과가 아닙니다.
 <!-- VARIATIONAL_RITZ_END -->
 
 ## 첫 개선 실험 · 전역·계면 보정

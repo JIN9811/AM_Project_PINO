@@ -1,0 +1,16 @@
+{
+  "case": "fresh_OOD15_000",
+  "parameters": [
+    0.5067400932312012,
+    0.6544545888900757,
+    0.16985538601875305,
+    15.0,
+    15.0
+  ],
+  "grid": [
+    100,
+    100
+  ],
+  "purpose": "visualization only; metrics use FEM centroids",
+  "source": "results/variational_ritz/field_fresh_OOD15_000_*.npz"
+}

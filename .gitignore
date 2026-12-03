@@ -16,6 +16,11 @@ node_modules/
 *.lnk
 *.zip
 *.pdf
+!deliverables/reports/MAS560_Report_KO.pdf
+!deliverables/reports/MAS560_Report_EN.pdf
+!deliverables/scripts/MAS560_Speaker_Script_KO.pdf
+!deliverables/scripts/MAS560_Speaker_Script_EN.pdf
+.chart-data-*/
 .DS_Store
 Thumbs.db
 monitor/app/.data-app-offline/

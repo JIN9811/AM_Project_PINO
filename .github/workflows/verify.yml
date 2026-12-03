@@ -23,4 +23,6 @@ jobs:
       - name: Verify Chapter 4 variational correction
         run: python scripts/validate_variational_ritz.py
       - name: Compile research scripts
-        run: python -m compileall -q experiments/global_interface experiments/variational_ritz tests scripts
+        run: python -m compileall -q -x node_modules experiments/global_interface experiments/variational_ritz tests scripts
+      - name: Verify bilingual publication artifacts
+        run: python scripts/publication/validate_publication.py
