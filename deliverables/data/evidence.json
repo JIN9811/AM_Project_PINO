@@ -2156,7 +2156,7 @@
     "results/variational_ritz/point_values.csv": "6c9588fe6334956acfdda759cdfe0b2096cd3248d324e8cc5568c65a4e41934c",
     "results/global_interface/evaluation/summary_by_seed.csv": "f5c3a5a29fbd25801d3b5df264dc0731981a6d542b23804527a924b5aadf1a36",
     "results/gpu_10x/training_history.json": "e8c14cd3b65eaaf097464de1f2b44b0fe2218aa1357c4b3bb0022edc48fa1e1b",
-    "configs/gpu_10x.json": "99e2c4463369db852fa3695d41500fdbd44fab5382157fc090fa1157f5e52a9f",
+    "configs/gpu_10x.json": "d4bf51de194681c6210859a514bafe65994af391049c464dd35979b09dcd91c4",
     "configs/global_interface.json": "c095e95e57dcfb36a60e28efc4886220a68c88f0363c2fb007b13ed84e3ce198",
     "configs/variational_ritz.json": "0cc4de1ae99e39ff2b9e8c8d386872c744075f19f63e91a2fff2afdbb68a0ade"
   },
@@ -2309,5 +2309,10 @@
         "difference": -0.00223195822493542
       }
     ]
-  }
+  },
+  "source_text_lf": [
+    "configs/gpu_10x.json",
+    "configs/global_interface.json",
+    "configs/variational_ritz.json"
+  ]
 }

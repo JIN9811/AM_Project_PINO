@@ -16,7 +16,9 @@ def need(condition,message):
 
 def main():
     for path,digest in E['source_sha256'].items():
-        need(hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest,'Source changed: '+path)
+        payload=(ROOT/path).read_bytes()
+        if path in E.get('source_text_lf',[]):payload=payload.replace(b'\r\n',b'\n')
+        need(hashlib.sha256(payload).hexdigest()==digest,'Source changed: '+path)
     for language in ['KO','EN']:
         with zipfile.ZipFile(ROOT/f'deliverables/reports/MAS560_Report_{language}.docx') as z:
             doc=X.fromstring(z.read('word/document.xml'));tables=doc.findall('.//w:tbl',NS)

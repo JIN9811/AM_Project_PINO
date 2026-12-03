@@ -65,6 +65,8 @@ The report and slides share [style.json](../scripts/publication/style.json): sla
 
 Evidence revision: **2ebb0b994ea0d8f168766963ad2e43c10ff87b52**. The figures were redrawn from this project's saved predictions and independent SciPy P1 FEM arrays. They are not copied paper figures. The source arrays, training runs, and checkpoints are unchanged.
 
+Source-result hashes verify the saved bytes. The three configuration files listed in `evidence.json` under `source_text_lf` are hashed with LF line endings, matching Git's text normalization across Windows and Linux; their contents are otherwise unchanged.
+
 The integrated report covers the baseline, first correction study, Chapter 4 variational correction, all eight components, actual point substitutions, no-neural control, timing, interface jumps, and FEM sensitivity. It distinguishes the earlier and latest fresh test sets. It does not claim that the frozen neural weights improved or that inference became faster.
 
 The original numerical reproduction notebook remains at [Variational_Ritz_PINO.ipynb](../notebooks/Variational_Ritz_PINO.ipynb); full experiment commands are in [REPRODUCING](../docs/REPRODUCING.md).

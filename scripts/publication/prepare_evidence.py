@@ -24,6 +24,13 @@ def stats(rows, group, model, key):
             'seeds': len(values)}
 
 
+def source_digest(path):
+    payload=(ROOT/path).read_bytes()
+    if path.startswith('configs/'):
+        payload=payload.replace(b'\r\n',b'\n')
+    return hashlib.sha256(payload).hexdigest()
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     paths = ['results/variational_ritz/summary_by_seed.csv',
@@ -38,7 +45,8 @@ def main():
     abc = read(paths[4])
     result = {'evidence_commit': '2ebb0b994ea0d8f168766963ad2e43c10ff87b52',
               'models': MODELS, 'keys': KEYS, 'fields': FIELDS, 'groups': {}, 'abc': {},
-              'source_sha256': {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in paths}}
+              'source_sha256': {p: source_digest(p) for p in paths},
+              'source_text_lf': [p for p in paths if p.startswith('configs/')]}
     rows = []
     for group in ['fresh_ID', 'fresh_OOD15', 'legacy_ID', 'legacy_OOD15', 'extension']:
         result['groups'][group] = {}
