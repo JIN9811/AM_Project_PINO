@@ -3,7 +3,7 @@
 | Material | Korean | English |
 |---|---|---|
 | Academic report, 21 pages | [Word](reports/MAS560_Report_KO.docx) · [PDF](reports/MAS560_Report_KO.pdf) | [Word](reports/MAS560_Report_EN.docx) · [PDF](reports/MAS560_Report_EN.pdf) |
-| Conference presentation, 21 slides | [PowerPoint](slides/MAS560_Conference_KO.pptx) | [PowerPoint](slides/MAS560_Conference_EN.pptx) |
+| Conference presentation, 21 slides | [PowerPoint](slides/MAS560_Conference_KO.pptx) · [PDF](slides/MAS560_Conference_KO.pdf) | [PowerPoint](slides/MAS560_Conference_EN.pptx) · [PDF](slides/MAS560_Conference_EN.pdf) |
 | Detailed speaker manuscript, 21 pages | [Word](scripts/MAS560_Speaker_Script_KO.docx) · [PDF](scripts/MAS560_Speaker_Script_KO.pdf) | [Word](scripts/MAS560_Speaker_Script_EN.docx) · [PDF](scripts/MAS560_Speaker_Script_EN.pdf) |
 | LaTeX manuscript source | [Korean](reports/MAS560_Report_KO.tex) | [English](reports/MAS560_Report_EN.tex) |
 | Text manuscript | [Korean](reports/MAS560_Report_KO.md) | [English](reports/MAS560_Report_EN.md) |
@@ -23,6 +23,8 @@ The revised manuscript connects each research question to a matched experiment a
 Full case/model summaries are in [all_case_summary.csv](data/all_case_summary.csv); additional source hashes and calculations are in [detail_evidence.json](data/detail_evidence.json). Validation trajectories are in [correction_validation.csv](data/correction_validation.csv). No training was rerun for this revision.
 
 **PowerPoint speaker notes:** Every slide contains its complete KO or EN explanation, including all seven supplementary slides. Open PowerPoint **View → Notes** or Presenter View to read them.
+
+**Slide PDFs:** Both 21-page PDFs are exported directly from the final PowerPoint decks, one slide per landscape page. Speaker notes remain in the PPTX; the separate speaker manuscript PDFs contain the full scripts. `verify_powerpoint.ps1` regenerates the slide PDFs and native previews.
 
 ## Editing
 

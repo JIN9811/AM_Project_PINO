@@ -19,7 +19,9 @@ try {
                     if ($shape.HasTable -eq -1) { $tables++ }
                 }
             }
-            $deck.SaveAs((Join-Path $qa 'native.pdf'),32)
+            $slidePdf=Join-Path $RepoRoot "deliverables/slides/MAS560_Conference_$lang.pdf"
+            $deck.SaveAs($slidePdf,32)
+            Copy-Item -LiteralPath $slidePdf -Destination (Join-Path $qa 'native.pdf') -Force
             $deck.Export($qa,'PNG',1280,720)
             Write-Output "$lang slides=$($deck.Slides.Count) charts=$charts tables=$tables"
         } finally {

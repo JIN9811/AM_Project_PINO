@@ -553,7 +553,7 @@
   "results/variational_ritz/center_correction/manifest.json": "d0c4449b4ace7cebdee0c1e6fdf13b861b53980e6dfae9c8caebb92f146fd284",
   "results/variational_ritz/center_correction/solver_before.py": "4919ca340418762885e7d5bed5b347f975356509841d68e3d7a146b9838d5675",
   "results/variational_ritz/center_correction/source_edits.json": "e46da7397ed6b5d4792f910baf25484edcb66ed430cfb9a0f75ea47645775649",
-  "deliverables/README.md": "2b7adf7556d0256a81a68e068deb35fce0af4ea2c3d0034ff34b2fa0b8e2268e",
+  "deliverables/README.md": "4b323cd816fda64676dbad646fdc2c31b3c6020e52ed925a782c01d6f1cd21f1",
   "deliverables/data/comparison_percent.csv": "9088b0e4140cb0ac76164f0e5b471c12c550f06f8b276a7dc9bee5159ac2ff10",
   "deliverables/data/evidence.json": "fe877ad91ba4016fb42268113b693f9834f75c4ca03a30fddeb7bfb9680d58ba",
   "deliverables/data/field_case.json": "81f73da77eea1306c10cfcb6e9b66c10d6fbdb861c5c6250888947e587a6ebe2",
@@ -622,8 +622,8 @@
   "scripts/publication/requirements.txt": "a587a774a338d7125c7f8d1e55aaf149503ecb982fcdfdc9d6d3b113e4c11943",
   "scripts/publication/speaker_content.py": "d9a19d215b24beca45fb808dbbd21859eea75ba04e8cd3010b0a46602daeed1f",
   "scripts/publication/style.json": "6baf3a56bfa3e6bd215d1ee1b624427bb71bb1452a8aead308b8744a159543d9",
-  "scripts/publication/validate_publication.py": "455b9997ec21529ab47050bb5f9c6ccb3f670135b74223da358b6dbe9800fdc8",
-  "scripts/publication/verify_powerpoint.ps1": "d9be6c1561fe79d0c59ba659d647906a40c8369cd34142759caa89d922265ac9",
+  "scripts/publication/validate_publication.py": "dc8eac978154ae0308e9f00396b9e2dee1a66ee03c536f849324d16a5fba48c5",
+  "scripts/publication/verify_powerpoint.ps1": "4876561655fb84fda13521b8ddf84feed410b24445e90ab64e48657d75bbd302",
   "README.md": "a8f74721c1699093a1eb3e649ee8061c1906100fc19838aa1b3ad5b192c30815",
   "deliverables/data/all_case_summary.csv": "5d0439da53d72d4e538bbbb53451f09a2d69c76f7e6b500bf856d183c5b795b1",
   "deliverables/data/correction_validation.csv": "989352af294d89320d8fc5ffb14eba2c044e296ab31dcc1baecb9269598455e6",
@@ -639,5 +639,7 @@
   "scripts/publication/draw_detail.py": "5ddb4e9a70b35baad17dd46120cddd2a6e6010de1616326665e4fb888f809010",
   "scripts/publication/prepare_detail.py": "46ab38b157d834c0a99f390576ffdf82216817b9dea1ee3ab63ff3f4cc9dedda",
   "scripts/publication/report_detail.py": "7e7132019a5b03d949ef7c9d1a82eb6c32cac26f16b35481c769269299d70c1d",
-  "scripts/publication/speaker_detail.py": "263016b004138875b0ab925b320b21de792aee0c3932fdb2b8560e1e5282d70a"
+  "scripts/publication/speaker_detail.py": "263016b004138875b0ab925b320b21de792aee0c3932fdb2b8560e1e5282d70a",
+  "deliverables/slides/MAS560_Conference_EN.pdf": "94f7abd54443efc26b06c5f5ef7cedef6017871cece3ef2dc0443c98440b0716",
+  "deliverables/slides/MAS560_Conference_KO.pdf": "f9f90deeb7d7d822bc5126993de2ea01fbd53701576de1051046bd4d0f8f6a04"
 }

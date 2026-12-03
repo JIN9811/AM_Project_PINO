@@ -118,6 +118,8 @@ def main():
             for item in notes:
                 for para in item[language].split('\n\n'):need(para in text,'Manuscript passage missing')
             need(not any(re.fullmatch(r'word/(header|footer)\d+.xml',n) for n in z.namelist()),'Script header/footer remains')
+        slide_pdf=(ROOT/f'deliverables/slides/MAS560_Conference_{language}.pdf').read_bytes()
+        need(slide_pdf.startswith(b'%PDF-') and len(re.findall(rb'/Type\s*/Page(?!s)',slide_pdf))==21,'Slide PDF page count')
         script_pdf=(ROOT/f'deliverables/scripts/MAS560_Speaker_Script_{language}.pdf').read_bytes()
         need(len(re.findall(rb'/Type\s*/Page(?!s)',script_pdf))==21,'Script PDF page count')
         print(language,': 21 report pages; 23 tables; 21 manuscript pages; 21 slides with complete notes, 10 equations, 9 charts/workbooks; numerical audit passed')
