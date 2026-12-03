@@ -1,0 +1,18 @@
+{
+  "global_modes": 8,
+  "angular_modes": 12,
+  "global_family": "legendre",
+  "harmonic_modes": 12,
+  "calibrate_neural": true,
+  "n_angle": 32,
+  "n_radial": 20,
+  "spectral_tolerance": 1e-11,
+  "heldout_seed": 202612032,
+  "heldout_cases": 12,
+  "correction_seeds": [7, 17, 27],
+  "fem": [384, 48, 96],
+  "coarse_fem": [192, 24, 48],
+  "near_band": 0.04,
+  "test_points": 2048,
+  "fit_seed": 912000
+}
