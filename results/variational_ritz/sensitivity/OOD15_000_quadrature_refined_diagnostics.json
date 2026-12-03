@@ -1,0 +1,24 @@
+{
+  "thermal": {
+    "retained_rank": 214,
+    "dimension": 214,
+    "stationarity": 2.29723692912349e-14,
+    "scaled_condition": 5830.3045415777415,
+    "spectral_tolerance": 1e-11,
+    "energy_change": -0.012463228001159926
+  },
+  "mech": {
+    "retained_rank": 427,
+    "dimension": 427,
+    "stationarity": 3.325902775402753e-14,
+    "scaled_condition": 12804.050396630006,
+    "spectral_tolerance": 1e-11,
+    "energy_change": -0.008572395317264678
+  },
+  "quadrature_points": 30720,
+  "quadrature_area": 1.000000000000002,
+  "setup_seconds": 3.1489844997413456,
+  "extra_training_steps": 0,
+  "neural_temperature_amplitude": 0.08315170190705345,
+  "neural_displacement_amplitude": 0.07788917301442477
+}

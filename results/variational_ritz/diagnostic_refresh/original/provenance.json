@@ -1,0 +1,639 @@
+{
+  "config": {
+    "global_modes": 8,
+    "angular_modes": 12,
+    "global_family": "legendre",
+    "harmonic_modes": 12,
+    "calibrate_neural": true,
+    "n_angle": 32,
+    "n_radial": 20,
+    "spectral_tolerance": 1e-11,
+    "heldout_seed": 202612032,
+    "heldout_cases": 12,
+    "correction_seeds": [
+      7,
+      17,
+      27
+    ],
+    "fem": [
+      384,
+      48,
+      96
+    ],
+    "coarse_fem": [
+      192,
+      24,
+      48
+    ],
+    "near_band": 0.04,
+    "test_points": 2048,
+    "fit_seed": 912000
+  },
+  "cases": [
+    {
+      "id": "ID_000",
+      "group": "legacy_ID",
+      "a": [
+        0.5997039675712585,
+        0.35910290479660034,
+        0.18328426778316498,
+        1.144750714302063,
+        9.573180198669434
+      ]
+    },
+    {
+      "id": "ID_001",
+      "group": "legacy_ID",
+      "a": [
+        0.6050382852554321,
+        0.47353053092956543,
+        0.17841556668281555,
+        1.0925426483154297,
+        2.3078999519348145
+      ]
+    },
+    {
+      "id": "ID_002",
+      "group": "legacy_ID",
+      "a": [
+        0.5576919317245483,
+        0.3307657837867737,
+        0.12416990846395493,
+        5.188505172729492,
+        5.856781959533691
+      ]
+    },
+    {
+      "id": "ID_003",
+      "group": "legacy_ID",
+      "a": [
+        0.5973896980285645,
+        0.44965600967407227,
+        0.17599403858184814,
+        1.7400387525558472,
+        4.724674701690674
+      ]
+    },
+    {
+      "id": "ID_004",
+      "group": "legacy_ID",
+      "a": [
+        0.5752648115158081,
+        0.6425144076347351,
+        0.14374342560768127,
+        4.277796745300293,
+        1.0908793210983276
+      ]
+    },
+    {
+      "id": "ID_005",
+      "group": "legacy_ID",
+      "a": [
+        0.47105568647384644,
+        0.4434398412704468,
+        0.14835964143276215,
+        5.225121974945068,
+        3.091729164123535
+      ]
+    },
+    {
+      "id": "ID_006",
+      "group": "legacy_ID",
+      "a": [
+        0.44780316948890686,
+        0.42770516872406006,
+        0.1558624505996704,
+        7.021533489227295,
+        1.877606749534607
+      ]
+    },
+    {
+      "id": "ID_007",
+      "group": "legacy_ID",
+      "a": [
+        0.6286291480064392,
+        0.5725269913673401,
+        0.18526920676231384,
+        1.2115164995193481,
+        7.661584854125977
+      ]
+    },
+    {
+      "id": "OOD15_000",
+      "group": "legacy_OOD15",
+      "a": [
+        0.5997039675712585,
+        0.35910290479660034,
+        0.18328426778316498,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "OOD15_001",
+      "group": "legacy_OOD15",
+      "a": [
+        0.6050382852554321,
+        0.47353053092956543,
+        0.17841556668281555,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "OOD15_002",
+      "group": "legacy_OOD15",
+      "a": [
+        0.5576919317245483,
+        0.3307657837867737,
+        0.12416990846395493,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "OOD15_003",
+      "group": "legacy_OOD15",
+      "a": [
+        0.5973896980285645,
+        0.44965600967407227,
+        0.17599403858184814,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "OOD15_004",
+      "group": "legacy_OOD15",
+      "a": [
+        0.5752648115158081,
+        0.6425144076347351,
+        0.14374342560768127,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "OOD15_005",
+      "group": "legacy_OOD15",
+      "a": [
+        0.47105568647384644,
+        0.4434398412704468,
+        0.14835964143276215,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "OOD15_006",
+      "group": "legacy_OOD15",
+      "a": [
+        0.44780316948890686,
+        0.42770516872406006,
+        0.1558624505996704,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "OOD15_007",
+      "group": "legacy_OOD15",
+      "a": [
+        0.6286291480064392,
+        0.5725269913673401,
+        0.18526920676231384,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "homogeneous",
+      "group": "extension",
+      "scope": "analytic",
+      "a": [
+        0.5,
+        0.5,
+        0.15,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "anchor",
+      "group": "extension",
+      "scope": "ID",
+      "a": [
+        0.5,
+        0.5,
+        0.15,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "position_ID",
+      "group": "extension",
+      "scope": "ID",
+      "a": [
+        0.4,
+        0.6,
+        0.15,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "position_left",
+      "group": "extension",
+      "scope": "position OOD",
+      "a": [
+        0.24,
+        0.5,
+        0.15,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "position_right",
+      "group": "extension",
+      "scope": "position OOD",
+      "a": [
+        0.76,
+        0.5,
+        0.15,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "radius_small",
+      "group": "extension",
+      "scope": "ID",
+      "a": [
+        0.5,
+        0.5,
+        0.12,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "radius_large",
+      "group": "extension",
+      "scope": "radius OOD",
+      "a": [
+        0.5,
+        0.5,
+        0.25,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "conductivity_ID",
+      "group": "extension",
+      "scope": "ID",
+      "a": [
+        0.5,
+        0.5,
+        0.15,
+        8,
+        5
+      ]
+    },
+    {
+      "id": "conductivity_high",
+      "group": "extension",
+      "scope": "material OOD",
+      "a": [
+        0.5,
+        0.5,
+        0.15,
+        20,
+        5
+      ]
+    },
+    {
+      "id": "stiffness_high",
+      "group": "extension",
+      "scope": "material OOD",
+      "a": [
+        0.5,
+        0.5,
+        0.15,
+        5,
+        20
+      ]
+    },
+    {
+      "id": "conductivity_low",
+      "group": "extension",
+      "scope": "material OOD",
+      "a": [
+        0.5,
+        0.5,
+        0.15,
+        0.3,
+        5
+      ]
+    },
+    {
+      "id": "fresh_ID_000",
+      "group": "fresh_ID",
+      "a": [
+        0.5067400932312012,
+        0.6544545888900757,
+        0.16985538601875305,
+        6.7908711433410645,
+        7.384782791137695
+      ]
+    },
+    {
+      "id": "fresh_ID_001",
+      "group": "fresh_ID",
+      "a": [
+        0.6460326910018921,
+        0.33791252970695496,
+        0.19269974529743195,
+        5.0203657150268555,
+        6.540711879730225
+      ]
+    },
+    {
+      "id": "fresh_ID_002",
+      "group": "fresh_ID",
+      "a": [
+        0.36078545451164246,
+        0.44116777181625366,
+        0.10536814481019974,
+        1.42026686668396,
+        1.0649902820587158
+      ]
+    },
+    {
+      "id": "fresh_ID_003",
+      "group": "fresh_ID",
+      "a": [
+        0.3329049348831177,
+        0.49630773067474365,
+        0.15519343316555023,
+        7.119898796081543,
+        8.439051628112793
+      ]
+    },
+    {
+      "id": "fresh_ID_004",
+      "group": "fresh_ID",
+      "a": [
+        0.34106916189193726,
+        0.4321395456790924,
+        0.14196428656578064,
+        1.7896682024002075,
+        5.361485958099365
+      ]
+    },
+    {
+      "id": "fresh_ID_005",
+      "group": "fresh_ID",
+      "a": [
+        0.5521339178085327,
+        0.4110707640647888,
+        0.13017943501472473,
+        1.2195647954940796,
+        3.6845076084136963
+      ]
+    },
+    {
+      "id": "fresh_ID_006",
+      "group": "fresh_ID",
+      "a": [
+        0.6543445587158203,
+        0.490975022315979,
+        0.13167493045330048,
+        8.647186279296875,
+        3.8562238216400146
+      ]
+    },
+    {
+      "id": "fresh_ID_007",
+      "group": "fresh_ID",
+      "a": [
+        0.4858396053314209,
+        0.5089237689971924,
+        0.10132942348718643,
+        3.9955506324768066,
+        7.015115737915039
+      ]
+    },
+    {
+      "id": "fresh_ID_008",
+      "group": "fresh_ID",
+      "a": [
+        0.646251916885376,
+        0.5341799259185791,
+        0.10201620310544968,
+        2.35499906539917,
+        1.4108394384384155
+      ]
+    },
+    {
+      "id": "fresh_ID_009",
+      "group": "fresh_ID",
+      "a": [
+        0.5544029474258423,
+        0.34071725606918335,
+        0.1891508400440216,
+        1.0875812768936157,
+        1.0352458953857422
+      ]
+    },
+    {
+      "id": "fresh_ID_010",
+      "group": "fresh_ID",
+      "a": [
+        0.42893457412719727,
+        0.3975689113140106,
+        0.14313873648643494,
+        8.440991401672363,
+        1.618523120880127
+      ]
+    },
+    {
+      "id": "fresh_ID_011",
+      "group": "fresh_ID",
+      "a": [
+        0.44284555315971375,
+        0.5459786653518677,
+        0.10637917369604111,
+        1.3414866924285889,
+        1.950564980506897
+      ]
+    },
+    {
+      "id": "fresh_OOD15_000",
+      "group": "fresh_OOD15",
+      "a": [
+        0.5067400932312012,
+        0.6544545888900757,
+        0.16985538601875305,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "fresh_OOD15_001",
+      "group": "fresh_OOD15",
+      "a": [
+        0.6460326910018921,
+        0.33791252970695496,
+        0.19269974529743195,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "fresh_OOD15_002",
+      "group": "fresh_OOD15",
+      "a": [
+        0.36078545451164246,
+        0.44116777181625366,
+        0.10536814481019974,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "fresh_OOD15_003",
+      "group": "fresh_OOD15",
+      "a": [
+        0.3329049348831177,
+        0.49630773067474365,
+        0.15519343316555023,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "fresh_OOD15_004",
+      "group": "fresh_OOD15",
+      "a": [
+        0.34106916189193726,
+        0.4321395456790924,
+        0.14196428656578064,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "fresh_OOD15_005",
+      "group": "fresh_OOD15",
+      "a": [
+        0.5521339178085327,
+        0.4110707640647888,
+        0.13017943501472473,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "fresh_OOD15_006",
+      "group": "fresh_OOD15",
+      "a": [
+        0.6543445587158203,
+        0.490975022315979,
+        0.13167493045330048,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "fresh_OOD15_007",
+      "group": "fresh_OOD15",
+      "a": [
+        0.4858396053314209,
+        0.5089237689971924,
+        0.10132942348718643,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "fresh_OOD15_008",
+      "group": "fresh_OOD15",
+      "a": [
+        0.646251916885376,
+        0.5341799259185791,
+        0.10201620310544968,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "fresh_OOD15_009",
+      "group": "fresh_OOD15",
+      "a": [
+        0.5544029474258423,
+        0.34071725606918335,
+        0.1891508400440216,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "fresh_OOD15_010",
+      "group": "fresh_OOD15",
+      "a": [
+        0.42893457412719727,
+        0.3975689113140106,
+        0.14313873648643494,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "id": "fresh_OOD15_011",
+      "group": "fresh_OOD15",
+      "a": [
+        0.44284555315971375,
+        0.5459786653518677,
+        0.10637917369604111,
+        15.0,
+        15.0
+      ]
+    }
+  ],
+  "source_sha256": {
+    "experiments/variational_ritz/solver.py": "0571edcdb6322cce9e367f8900976e6cef915b395a7f54c42b3034fc45346a0f",
+    "experiments/variational_ritz/evaluate.py": "8206d28fe43c76934a100b72edc21753594a4c536194bd83ec6a81094128b53b",
+    "experiments/global_interface/model.py": "cdfc4e4ab8b068ef3dfa71722f1f6998d139fc302d352b59c3c0b30f73f263b7",
+    "experiments/global_interface/run.py": "221dad1064d4a724c1a9ed95be8bbea5656c9f6af76301f5864cfb90efda8858",
+    "experiments/global_interface/evaluate.py": "a0cd9a48d3a8f07e23d731e41b2e9febec0259f373f75bbb1b24b16cf112fbc6",
+    "src/mixed_thermoelastic_pino.py": "e8aff80b59dd5d2d498486d51d51e09b3eb57c0119a7caa566b4e582725217b8",
+    "src/interface_basis_pino.py": "a03e6115819d4f0831ef3f38bc65de3feba4750e204020aee61177d570088c5e",
+    "src/benchmark_mixed_thermoelastic.py": "5d5713731b7fbb28975a1d772ff03b8dfa130cc5048366f7515d678406a25253",
+    "src/benchmark_interface_pino.py": "b14421a75f9a27ded67d2972452e65481af2f693ee920cbe1e1d1b584d8810ba",
+    "scripts/check_extension.py": "90d732efdae4f0d5c6cf64914cecce3e91ef2f6ed9891a3224cd20fe7179a9e0"
+  },
+  "weight_sha256": {
+    "results/gpu_10x/mech_basis.pt": "c7a228c4b240264d895583c08b458862add679960cead46382aff4637c99eca7",
+    "results/gpu_10x/mech_high.pt": "9990fe63ba9ddeef6f5e27f83d5c85a189dca10634dcc7a59a2cf86ce2311e19",
+    "results/gpu_10x/mech_low.pt": "1f1fcb69be9609bcc482675f9e57e342529349189428b70e2be50f584e066f3f",
+    "results/gpu_10x/thermal_basis.pt": "10e126f8eec3f9e87400b18cb9af0ac1b9ab828f3b541f17e49b48b0fa59581a",
+    "results/gpu_10x/thermal_high.pt": "7b9cc1244a7f799991bcbac1389d44d608986a9df909e4fd777b427e5b51f85c",
+    "results/gpu_10x/thermal_low.pt": "fef3da8fc069214e07f19a681f573920e270930e1eb24222979dfa0a430b20b9",
+    "results/global_interface/global_local_seed7/mech_best.pt": "b562d6a8bdaa72c8cd62ee835aa00a09cf1c243faadbe52a8ec0c19947a6369d",
+    "results/global_interface/global_local_seed7/thermal_best.pt": "fef13b9bc02bc90ba259050a823d49c86bead886096d8d870d18e51d7d706a74",
+    "results/global_interface/global_local_seed17/mech_best.pt": "c6c5932ad9af7f485536518e6a14383e0022abfad0dad62056d111bc4487470a",
+    "results/global_interface/global_local_seed17/thermal_best.pt": "98c0e7b76788ec032a2d316ef740b6adb6fa11f6e59d0c8795607eeb324dbfa5",
+    "results/global_interface/global_local_seed27/mech_best.pt": "cf6d6c9b700cbd2a5af5ebfc82891ccdba8bf058e9606b09075d23e425ae3bbc",
+    "results/global_interface/global_local_seed27/thermal_best.pt": "801d3083ef237532c196236dcc0d22c8d02429e9c1f71282a836aa7c960ca374",
+    "results/global_interface/conditioned_seed7/mech_best.pt": "8047912ea30e384d597ac355254e8f64a3b457df900ccdeffe5800962faa159e",
+    "results/global_interface/conditioned_seed7/thermal_best.pt": "547fded26ba69b8c678c9e1a73dfc819e6c8eb57b3e136da7adfbc332cacf70a"
+  },
+  "torch": "2.11.0+cu128",
+  "numpy": "2.4.6",
+  "device": "cpu",
+  "threads": 2,
+  "protocol": "Frozen prior; energy-only online solve; no FEM labels; new seed 202612032; main configuration frozen before fresh tests"
+}

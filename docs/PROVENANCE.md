@@ -12,11 +12,22 @@
 
 ## High 기반 전역·계면 보정 실험
 
+최신 추가 결과는 [Chapter 4 변분 보정 보고서](VARIATIONAL_RITZ_KO.md)에 분리했습니다. 아래는 그 전에 수행한 첫 개선 실험입니다.
+
 - `experiments/global_interface/`는 이 프로젝트에서 추가한 구현입니다. 기존 `src/`와 이전 `results/`의 수치 파일은 수정하지 않았습니다. 실제 학습에 사용한 최초 revision은 새 결과 폴더의 `execution_revision.json`과 `implementation_sha256.json`에 기록합니다. 후속 runner 변경은 원자적 저장·재개 검증을 강화하며, 진행 중인 수치 학습 구현을 바꾸지 않았습니다.
 - `results/global_interface/`에는 이 컴퓨터에서 학습한 18개 선택 가중치, 500-step 가중치, 54,000개 loss, 독립 검증 기록과 51개 입력의 FEM 비교가 있습니다. 세 seed는 보정기 초기화·샘플링의 반복이며 기본 High 가중치는 공통입니다. 원 논문 공식 구현이나 원 논문의 정량 결과라고 표기하지 않습니다.
 - `evaluation/provenance.json`은 평가 소스·설정·가중치의 해시를 고정합니다. `packaged_evidence_sha256.json`은 로컬 실행에서 게시 폴더로 복사한 자료의 해시입니다. FEM 캐시와 optimizer/RNG 재개 파일은 게시하지 않습니다.
 - 새 보고서의 그림은 `experiments/global_interface/report.py`가 실제 CSV·loss·장 배열에서 생성합니다. 논문 그림을 복사하지 않으며, 성능이 악화된 항목도 포함합니다. 이전 Proposed도 동일 평가점에서 다시 계산했으므로, 온라인 QR 계수의 차이로 이전 보고서의 평균과 소폭 다를 수 있습니다.
 - `exploratory_fusion/`은 기존 개발 사례 16개에서만 시행한 추가 학습 없는 기저 조합 탐색입니다. `invariance_probe/`는 탄성계수 변화에 대한 열장 독립성 진단으로, FEM 오차와 다른 지표입니다. 둘 다 본 A/B/C 비교와 구분하며 새 홀드아웃으로 모델을 선택하지 않습니다.
+
+## Chapter 4 변분 보정 실험
+
+- 실라버스는 사용자가 제공한 MAS560 v10의 3·4·6쪽을 확인했습니다. Part I–II와 Part III 연결 및 자체 수학적 분석 요구에 맞춰 Chapter 4 변분법을 추가했습니다. 수업 자료 PDF는 게시하지 않습니다.
+- 구현은 `experiments/variational_ritz/`에 있으며, 기존 B 가중치에 에너지 정류조건을 적용합니다. 원 논문 저자의 공식 코드나 새 FNO 학습 결과가 아닙니다. 이론적 연결과 참고 문헌은 [변분법 보고서](VARIATIONAL_RITZ_KO.md)에 명시했습니다.
+- `results/variational_ritz/`는 실제 로컬 계산으로 얻은 계수·오차·좌표 대입값·장 배열입니다. `provenance.json`은 평가 코드·설정·기존 가중치·입력을 고정하고 `packaged_evidence_sha256.json`은 게시 원자료를 검증합니다. 새 가중치 파일은 만들지 않습니다.
+- 새 24개 입력의 난수 설정은 202612032입니다. B와 D는 seed 7·17·27로 짝지어 비교하고, 기존 Proposed와 C는 seed 7, 신경망 없는 대조군은 결정론적 계산입니다. 개발 중 실패한 설정, 계면 점프 및 자연 경계조건 잔차도 보존합니다.
+- 새 그림은 `experiments/variational_ritz/report.py`가 해당 원자료에서 생성하며, 논문 그림을 가져오지 않았습니다. FEM은 기존 독립 SciPy P1 해석기로 계산한 평가 기준입니다. 보정 계수 계산에는 FEM 값이 사용되지 않습니다.
+- 전체 계산의 고정 revision은 bcdcad5입니다. 이후 한쪽 계면 미분의 분기 일치를 수정하고 계면 진단만 갱신했습니다. `diagnostic_refresh/`는 수정 전 소스·CSV, 정확한 소스 변경, 전후 진단, 변하지 않은 수치 자료의 해시를 보존합니다. 검증기는 이 제한된 변경만 인정하며, 전체 FEM 오차를 새 소스로 다시 계산했다고 표시하지 않습니다. 민감도 계산은 수정 후 코드로 다시 수행했습니다.
 
 ## 그림의 표현 통일
 

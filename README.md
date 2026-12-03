@@ -1,6 +1,6 @@
 # AM Project · Mixed Thermoelastic PINO
 
-**계면 불연속을 갖는 열탄성 문제를 FNO 기반 mixed PINO와 학습된 전역·계면 기저로 해석합니다.**
+**계면 불연속을 갖는 열탄성 문제를 FNO 기반 mixed PINO, 전역·계면 보정, 변분 에너지 보정으로 해석합니다.**
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.11-EE4C2C?logo=pytorch&logoColor=white)
@@ -9,7 +9,32 @@
 
 기존 PINN 재현 프로젝트에서 출발한 별도 실험으로, 사용자가 제공한 R3 구현을 기준으로 기본 모델 학습과 추가 보정 구조를 검증합니다. FEM은 독립 SciPy P1 해석기이며 평가에 사용합니다. 코드·자료의 출처와 원 논문과의 관계는 [출처 문서](docs/PROVENANCE.md)에 명시했습니다.
 
-## 추가 실험 · 전역·계면 보정
+<!-- VARIATIONAL_RITZ_START -->
+## 두 번째 개선 · Chapter 4 변분법
+
+**추가 학습 없이, 예측값에 에너지 정류조건을 적용하는 보정 D를 추가했습니다.** MAS560 실라버스의 10–11주차 변분법을 기존 무차원화와 연결하고, 직접 유도한 선형계로 온도·변위를 보정합니다. 열유속·응력은 구성식에서 계산합니다. 기존 B와 동일 입력·참조 FEM으로 비교한 결과입니다.
+
+| 지표 | 범위 안 B (%) | 범위 안 D (%) | 물성비 15 B (%) | 물성비 15 D (%) |
+|---|---:|---:|---:|---:|
+| 온도 | 0.649 | 0.033 | 2.092 | 0.078 |
+| 열유속 | 5.026 | 0.871 | 13.451 | 2.836 |
+| 변위 | 2.156 | 0.205 | 5.387 | 0.443 |
+| 응력 | 3.899 | 0.744 | 10.649 | 1.992 |
+| 계면 주변 열유속 | 10.218 | 0.962 | 25.148 | 2.713 |
+| 계면 주변 응력 | 9.146 | 1.197 | 24.593 | 3.355 |
+
+새 입력은 범위 안 12개와 같은 형상의 물성비 15인 12개이며, B와 D는 보정기 seed 7·17·27의 평균입니다. 기존·확장 입력까지 합치면 **51개 입력, 351개 평가, 14,040개 직접 대입 성분값**입니다. 앞선 실험과 새 입력 난수 설정이 다르므로 보고서 간 평균을 직접 연결하지 않습니다.
+
+**개선의 해석.** 기존 가중치는 고정되어 있습니다. 신경망 없는 변분해도 높은 정확도를 보여, 큰 개선의 상당 부분은 추가 물리 계산에서 옵니다. 신경망 기여 진폭, 대조군과의 차이, 실패했던 설정까지 보고서에 공개했습니다. 입력마다 선형계를 푸는 비용이 늘고, 법선 열유속·표면력 연속은 약형으로만 만족하므로 점별 계면 점프가 남습니다.
+
+![Chapter 4 comparison](results/variational_ritz/figures/fresh_OOD15.png)
+
+[수학적 도출과 결과 해석](docs/VARIATIONAL_RITZ_KO.md) · [실행 결과를 포함한 노트북](notebooks/Variational_Ritz_PINO.ipynb) · [전체 비교값](results/variational_ritz/per_case.csv)
+
+기존 색상을 유지하고 D는 빨강, 신경망 없는 변분해는 갈색으로 구분합니다. 두 방법 모두 추론 단계의 에너지 계산이며 새 GPU 학습 결과가 아닙니다.
+<!-- VARIATIONAL_RITZ_END -->
+
+## 첫 개선 실험 · 전역·계면 보정
 
 **첫 개선안은 계면에만 적용하던 보정을 영역 전체로 넓히는 것입니다.** 기존 모델은 두 재료가 만나는 경계 주변을 주로 수정했습니다. 더 많은 공간 성분을 쓰는 기본모델(High, 12모드)을 공통으로 사용하고, 경계에서 떨어진 곳의 온도·변위 오차도 수정하도록 확장했습니다.
 
@@ -93,6 +118,12 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 **추가 실험 확인 및 재현**
 
 ```bash
+python scripts/validate_variational_ritz.py
+python experiments/variational_ritz/evaluate.py --output runs/my_ritz
+python -m pip install -r requirements-notebook.txt
+jupyter lab notebooks/Variational_Ritz_PINO.ipynb
+
+# 앞선 전역·계면 보정 실험
 python scripts/validate_global_interface.py
 python -m pip install -r requirements-notebook.txt
 jupyter lab notebooks/Global_Interface_PINO.ipynb
@@ -143,6 +174,8 @@ src/                       원본 R3 수치해석·학습 코드 11개
 configs/gpu_10x.json        기준 실험의 공통 설정
 configs/global_interface.json  추가 보정 실험 설정
 experiments/global_interface/  모델·학습·평가·보고서 생성
+experiments/variational_ritz/   Chapter 4 에너지 보정·평가·민감도·보고서
+results/variational_ritz/       계수·51개 입력 평가·출처 해시·그림
 results/global_interface/     새 가중치·중간 checkpoint·원자료·그림
 notebooks/                    실행 결과가 포함된 재현 노트북
 scripts/                   실행·검증·결과 그림 생성
@@ -157,6 +190,8 @@ monitor/                   로컬 진행률·loss 대시보드
 
 ## 읽을거리
 
+- [Chapter 4 변분 보정 보고서](docs/VARIATIONAL_RITZ_KO.md)
+- [변분 보정 실행 노트북](notebooks/Variational_Ritz_PINO.ipynb)
 - [전역·계면 보정 비교 보고서](docs/GLOBAL_INTERFACE_KO.md)
 - [Jupyter 재현 노트북](notebooks/Global_Interface_PINO.ipynb)
 - [해석 방법과 지표 정의](docs/METHODS_KO.md)

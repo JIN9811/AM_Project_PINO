@@ -1,0 +1,50 @@
+{
+  "ritz_seed7": {
+    "thermal": {
+      "retained_rank": 214,
+      "dimension": 214,
+      "stationarity": 3.0485951911392e-14,
+      "scaled_condition": 5896.672633691195,
+      "spectral_tolerance": 1e-11,
+      "energy_change": -0.01697872497363919
+    },
+    "mech": {
+      "retained_rank": 427,
+      "dimension": 427,
+      "stationarity": 3.9744982490855624e-14,
+      "scaled_condition": 12447.833473306866,
+      "spectral_tolerance": 1e-11,
+      "energy_change": -0.01020315158484576
+    },
+    "quadrature_points": 12800,
+    "quadrature_area": 1.0000000000000002,
+    "setup_seconds": 1.2723804004490376,
+    "extra_training_steps": 0,
+    "neural_temperature_amplitude": 0.06385457323346788,
+    "neural_displacement_amplitude": 0.06465878349386589
+  },
+  "ritz_only_seed0": {
+    "thermal": {
+      "retained_rank": 213,
+      "dimension": 213,
+      "stationarity": 2.0489437915538992e-15,
+      "scaled_condition": 5558.270956046716,
+      "spectral_tolerance": 1e-11,
+      "energy_change": -0.649831542714256
+    },
+    "mech": {
+      "retained_rank": 426,
+      "dimension": 426,
+      "stationarity": 2.5520964924791335e-15,
+      "scaled_condition": 12365.974045436902,
+      "spectral_tolerance": 1e-11,
+      "energy_change": -0.382025616272491
+    },
+    "quadrature_points": 12800,
+    "quadrature_area": 1.0000000000000002,
+    "setup_seconds": 0.39428329980000854,
+    "extra_training_steps": 0,
+    "neural_temperature_amplitude": 1.0,
+    "neural_displacement_amplitude": 1.0
+  }
+}

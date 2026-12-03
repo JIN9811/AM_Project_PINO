@@ -1,0 +1,9 @@
+{
+  "solver_sha256": "4919ca340418762885e7d5bed5b347f975356509841d68e3d7a146b9838d5675",
+  "driver_sha256": "0fa37c1a7e5b5b5c53e991b54ded1be119055da28c585056f4fce7aeed559a67",
+  "cases": [
+    "ID_000",
+    "OOD15_000"
+  ],
+  "scope": "legacy development cases only; primary settings already frozen"
+}

@@ -75,7 +75,8 @@ def trial_basis(a,xy,axis,global_modes=8,angular_modes=12,phase=None,global_fami
     h=(1-z*z).clamp_min(0); w=h**3; dw=-6*z*h*h
     sign=torch.where(z<0,-torch.ones_like(z),torch.ones_like(z))
     if phase is not None: sign=torch.full_like(z,-1. if phase=='inside' else 1.)
-    az=z.abs()
+    # A requested trace is a smooth one-sided extension, including for autograd.
+    az=z.abs() if phase is None else z*sign
     radial=torch.stack((torch.ones_like(z),z,az,z*z,z*az),-1)
     dr=torch.stack((torch.zeros_like(z),torch.ones_like(z),sign,2*z,2*az),-1)
     f=w[...,None]*radial; df=(dw[...,None]*radial+w[...,None]*dr)/ell[...,None]

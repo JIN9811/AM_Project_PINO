@@ -48,6 +48,19 @@ class RitzTests(unittest.TestCase):
         self.assertLess(abs((energy(c+eps*direction)-energy(c-eps*direction))/(2*eps)),1e-8)
         self.assertEqual(info['retained_rank'],9)
 
+    def test_prescribed_phase_trace_derivatives(self):
+        # Float32 surface sampling can land either side of the mathematical circle.
+        # A prescribed trace must use one smooth phase extension for value and grad.
+        xy=torch.tensor([[[.58-1e-8,.56],[.58+1e-8,.56]]],dtype=torch.float64)
+        for phase in ['inside','outside']:
+            for axis in [0,1]:
+                kwargs=dict(phase=phase,global_family='legendre',harmonic_modes=3)
+                value,g=vr.trial_basis(self.a,xy,axis,3,2,**kwargs)
+                for d in [0,1]:
+                    direction=torch.zeros_like(xy); direction[...,d]=1.
+                    _,jvp=torch.func.jvp(lambda z:vr.trial_basis(self.a,z,axis,3,2,**kwargs)[0],(xy,),(direction,))
+                    torch.testing.assert_close(jvp,g[...,d],rtol=1e-8,atol=1e-9)
+
     def test_enriched_polynomial_gradients(self):
         self.assertIn('harmonic_modes',__import__('inspect').signature(vr.trial_basis).parameters)
         xy=torch.tensor([[[.59,.56],[.57,.56],[.35,.21],[.9,.8]]],dtype=torch.float64)

@@ -20,5 +20,7 @@ jobs:
         run: python scripts/run_experiment.py --mode evaluate --output runs/ci_dry_run --dry-run
       - name: Verify global and interface correction ablation
         run: python scripts/validate_global_interface.py
+      - name: Verify Chapter 4 variational correction
+        run: python scripts/validate_variational_ritz.py
       - name: Compile research scripts
-        run: python -m compileall -q experiments/global_interface tests scripts
+        run: python -m compileall -q experiments/global_interface experiments/variational_ritz tests scripts

@@ -2,6 +2,7 @@
 MODEL_COLORS = {
     'low':'#94a3b8', 'high':'#3377bb', 'lift':'#5d8791', 'proposed':'#7b8794',
     'high_local':'#239b80', 'global_local':'#e09135', 'conditioned':'#9b59b6',
+    'ritz':'#c45159', 'ritz_only':'#8c735b',
 }
 MODEL_LABELS = {
     'low':'Basic model (6 modes)', 'high':'Shared base model',
@@ -9,12 +10,14 @@ MODEL_LABELS = {
     'high_local':'A: Interface correction',
     'global_local':'B: Added whole-field correction',
     'conditioned':'C: Geometry/material-aware',
+    'ritz':'D: Variational correction', 'ritz_only':'Variational solver alone',
 }
 MODEL_LABELS_KO = {
     'low':'기본형 (Low)', 'high':'공통 기본모델 (High)',
     'lift':'고정 계면 보정 (Lift)', 'proposed':'기존 계면 보정',
     'high_local':'A · 계면 보정', 'global_local':'B · 전체 영역 보정 추가',
     'conditioned':'C · 형상·물성 맞춤 보정',
+    'ritz':'D · 변분 보정', 'ritz_only':'신경망 없는 변분해',
 }
 FIELD_CMAP = 'turbo'
 DIFFERENCE_CMAP = 'RdBu_r'

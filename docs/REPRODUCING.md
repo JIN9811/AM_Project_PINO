@@ -4,9 +4,26 @@
 
 Python 3.11.9, PyTorch 2.11.0+cu128, NumPy 2.4.6, SciPy 1.17.1, Matplotlib 3.11.2, RTX 3090(24 GB), Windows에서 실행했습니다. 학습만 CUDA를 사용하며 FEM 비교 평가는 CPU 2 threads로 수행합니다. `requirements.txt`는 실험 환경의 핵심 패키지 버전을 고정합니다.
 
+## Chapter 4 변분 보정: 최신 추가 실험
+
+[변분법 보고서](VARIATIONAL_RITZ_KO.md)와 [실행 노트북](../notebooks/Variational_Ritz_PINO.ipynb)은 고정된 B 예측에 에너지 정류조건을 적용합니다. 추가 신경망 학습은 없으며, 입력마다 CPU에서 선형계를 풉니다. 새 24개 입력에서는 B와 D를 보정기 seed 7·17·27로 짝지어 비교합니다. 신경망 없는 변분해도 포함합니다.
+
+```bash
+python scripts/validate_variational_ritz.py
+python experiments/variational_ritz/evaluate.py --output runs/my_ritz
+python scripts/validate_variational_ritz.py runs/my_ritz
+python experiments/variational_ritz/report.py
+python -m pip install -r requirements-notebook.txt
+python -m jupyterlab notebooks/Variational_Ritz_PINO.ipynb
+```
+
+평가 실행은 `runs/global_interface_fem_cache`에 FEM 참조 해를 생성·재사용합니다. 중단 후에는 `python experiments/variational_ritz/evaluate.py --output runs/my_ritz --resume`으로 완료된 사례를 검증하고 이어갑니다. 고정된 소스·가중치·설정이 달라지면 재개를 거부하므로 새 폴더를 사용하십시오. 게시 자료는 덮어쓰지 않습니다. 노트북은 게시 수치 검사와 별도의 새 입력에 대한 FEM 계산을 실제로 수행합니다.
+
+적분·시험공간 민감도는 전체 평가 후 `python experiments/variational_ritz/sensitivity.py`로 다시 계산합니다. 이전에 쓰지 않은 입력의 적합성을 직접 확인하려면 노트북의 형상·물성과 좌표를 바꿔 실행할 수 있습니다.
+
 ## High 기반 전역·계면 보정 실험
 
-최신 비교는 [GLOBAL_INTERFACE_KO.md](GLOBAL_INTERFACE_KO.md)와 [Jupyter 노트북](../notebooks/Global_Interface_PINO.ipynb)에 있습니다. 기존 High 기본 가중치를 고정하고 A(국소), B(국소+전역), C(국소+전역+조건화)를 학습합니다. 보정기 seed 7, 17, 27마다 열·역학 각각 3,000 steps이며, 합계 54,000 steps입니다. 이 seed 반복은 기본 FNO 모델의 재학습을 포함하지 않습니다.
+첫 개선안의 비교는 [GLOBAL_INTERFACE_KO.md](GLOBAL_INTERFACE_KO.md)와 [Jupyter 노트북](../notebooks/Global_Interface_PINO.ipynb)에 있습니다. 기존 High 기본 가중치를 고정하고 A(국소), B(국소+전역), C(국소+전역+조건화)를 학습합니다. 보정기 seed 7, 17, 27마다 열·역학 각각 3,000 steps이며, 합계 54,000 steps입니다. 이 seed 반복은 기본 FNO 모델의 재학습을 포함하지 않습니다.
 
 ```bash
 # 경계·계면 조건, 미분, QR gradient, 저장·복구 검증

@@ -1,0 +1,11 @@
+{
+  "status": "completed",
+  "cases": 51,
+  "rows": 351,
+  "point_rows": 14040,
+  "seconds_this_invocation": 1628.5777994999662,
+  "extra_training_steps": 0,
+  "seed_scope": "B and B+Ritz: seeds 7,17,27 on fresh cases; other cases and C: seed7; no-neural control: deterministic",
+  "reference": "Independent SciPy P1 FEM, evaluation only",
+  "interface_constraint": "Weak flux/traction continuity; measured one-sided jumps are retained"
+}
