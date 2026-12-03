@@ -30,7 +30,7 @@ Original src, prior experiments and published numerical results remain byte-iden
 ### Task 3: Interpretation and publication
 - [x] Derive energy stationarity, explain the syllabus connection, and interpret observed gains, tradeoffs and failures in Korean.
 - [x] Create common-style figures, an executable notebook and updated README/reproduction guide. Execute notebook and inspect figures.
-- [ ] Run full relevant tests and an independent whole-branch review; resolve important findings, commit, push and verify CI.
+- [x] Run full relevant tests and an independent whole-branch review; resolve important findings, commit, push and verify CI.
 
 ## Execution ledger
 2026-12-03: Reviewed all six syllabus pages and the relevant original equations. Ch.4 selected rather than a new label for existing weighted FOSLS. Ruling: use the existing desktop checkout on feature/variational-ritz-correction, consistent with user priority and earlier workspace choice; no additional approval round. Pre-flight: Task 2 consumes solver methods and unchanged benchmark helpers; Task 3 consumes evaluator CSV/NPZ/JSON and the same config. Exact interface flux continuity is deliberately not promised by a primal variational trial space.
@@ -58,3 +58,5 @@ Final: Ruling: hardware runtime generalization is not established — reported m
 Final: minor (deferred): FEM cache writes are not atomic; an interruption while compressing can require removing the incomplete cache file before retrying. Existing published caches are not included and all current evaluations completed.
 
 Final: minor (deferred): tighten the refresh validator's key-set and original-provenance association assertions. The independent reviewer confirmed the shipped update set is exactly the 150 Ritz rows and the archived source hash matches the original provenance; the current audit passes.
+
+Task 3: complete. Commits bcdcad5, 10ca1a2 and 4ed0969 fast-forwarded to main and pushed to the existing public repository. GitHub Actions run 47131399708 passed all evidence, monitor and compilation checks, including the new Chapter 4 validation, on commit 4ed0969. Local working tree was clean. Final numerical/source verification passed after the merge; original source and prior numerical result trees remain unchanged. This final ledger-only commit records the observed publication outcome.
