@@ -14,13 +14,31 @@ In heterogeneous materials, temperature and displacement may remain continuous w
 
 The direct implementation baseline is the user-supplied R3 code; it is not the official implementation of [1] or a reproduction of every example in that paper. The reference solver in this repository is a SciPy-based P1 FEM, distinct from FEniCS results in the earlier Harandi reproduction project. The course connection combines nondimensionalization from Chapter 1 with calculus of variations from Chapter 4, linking numerical observations to a mathematical correction mechanism [5].
 
+## 1.1 Research questions and evidence
+
+The study examines insufficient training, restrictions of the correction space, and physical consistency in sequence. Extended training first tests whether additional iterations suffice. Global directions are then added to the local correction A to form B, which is compared with the geometry- and material-conditioned model C. Finally, D solves energy stationarity with B frozen. Each observed limitation motivates a distinct question for the next experiment.
+
+Table 1. Research questions and corresponding evidence
+
+| Question | Comparison and observation | Scope of inference |
+| --- | --- | --- |
+| Are more iterations sufficient? | Before/after on the same 16 inputs | Field-dependent effect; device confounded |
+| Can global bias be reduced? | A → B → C | Architecture errors and thermal invariance |
+| Does physical consistency improve? | B → D | 24 fresh inputs; global and interface fields |
+| Is the neural direction necessary? | D / Ritz only | Separate marginal contribution and cost |
+| Does the method extend to other inputs? | 11 position/radius/material cases | Evidence limited to evaluated inputs |
+
+Numerical reductions are evaluated within matched inputs and metrics. The baseline study, first correction study (test seed 202612031), and variational study (test seed 202612032) must not be combined into a single improvement curve. Replicates for A, B, and D vary correction-training seeds; they are not independently retrained base networks.
+
+The following sections specify settings and metrics before presenting evidence for each question. Case-level results and metrics that fail to improve accompany aggregate means, allowing both the magnitude and scope of the improvement to be assessed.
+
 ## 2 Software and computational conditions
 
 This report compares the baseline PINO and two correction strategies with an independent FEM solution for steady thermoelasticity with a circular inclusion. Computational conditions and comparison scope precede field distributions, quantitative tables, and direct differences. All results use the recorded training and evaluation runs.
 
 ## 2.1 Software and FEM configuration
 
-Table 1. Software and FEM settings
+Table 2. Software and FEM settings
 
 | Item | Value |
 | --- | --- |
@@ -75,7 +93,7 @@ $$
 
 Training minimizes first-order-system least-squares (FOSLS) residuals, with a √2 weight on the shear constitutive residual. Low-rank coefficients are obtained by QR-based ridge least squares on fit points; basis learning uses separate query points. The mixed-output construction imposes external conditions and interface transfer constraints explicitly.
 
-Table 2. Baseline and project configurations
+Table 3. Baseline and project configurations
 
 | Item | Given* | Selected |
 | --- | --- | --- |
@@ -94,6 +112,38 @@ Table 2. Baseline and project configurations
 
 The run records 140,000 loss entries and approximately 75.2 minutes of training. Longer training did not ensure better generalization: the previous interface model’s OOD near-interface stress error increased from 6.714% in the earlier run to 13.869%, motivating structural changes.
 
+## 2.4 Is extended training sufficient?
+
+The previous Proposed model is compared before and after extending training on the same 16 inputs. Base and basis iterations were both increased tenfold, but improvement was not uniform across fields. Relative L2 errors against FEM show that better thermal predictions do not necessarily imply better mechanics or near-interface stress.
+
+Table 4. Matched-input comparison before and after extended training
+
+| Field | ID before (%) | ID after (%) | OOD before (%) | OOD after (%) |
+| --- | --- | --- | --- | --- |
+| Temperature | 0.795 | 0.774 | 4.265 | 3.915 |
+| Heat flux | 3.376 | 3.246 | 8.956 | 8.589 |
+| Displacement | 5.663 | 6.029 | 16.271 | 16.419 |
+| Stress | 3.634 | 3.523 | 4.511 | 7.843 |
+| Near flux | 4.608 | 4.215 | 13.603 | 12.380 |
+| Near stress | 6.460 | 5.845 | 6.714 | 13.869 |
+
+OOD15 near-interface stress increases from 6.714% to 13.869%. This directly shows that additional iterations alone did not remove the local discrepancy. Because device and training budget changed together, neither a GPU effect nor a unique cause of deterioration can be isolated. Decreasing training loss also does not guarantee monotonically decreasing FEM error.
+
+Table 5. All four base models after extended training
+
+| Set / model | T (%) | q (%) | u (%) | σ (%) | near q (%) | near σ (%) |
+| --- | --- | --- | --- | --- | --- | --- |
+| ID / low | 0.768 | 6.596 | 6.004 | 4.809 | 16.603 | 11.955 |
+| ID / high | 0.421 | 5.622 | 3.206 | 4.603 | 14.294 | 12.454 |
+| ID / lift | 0.781 | 4.122 | 5.963 | 3.977 | 8.038 | 8.402 |
+| ID / proposed | 0.774 | 3.246 | 6.029 | 3.523 | 4.215 | 5.845 |
+| OOD15 / low | 3.885 | 14.296 | 16.475 | 8.872 | 30.908 | 19.393 |
+| OOD15 / high | 2.046 | 14.599 | 9.120 | 9.646 | 30.374 | 23.741 |
+| OOD15 / lift | 3.823 | 13.704 | 16.256 | 9.586 | 29.938 | 22.701 |
+| OOD15 / proposed | 3.915 | 8.589 | 16.419 | 7.843 | 12.380 | 13.869 |
+
+The next experiment therefore changes the correction space. A acts locally near the interface, whereas B adds directions over the full domain. This design tests whether a global displacement bias can be reduced.
+
 ## 3 Comparison definitions and scope
 
 The independent P1 FEM uses 384 angular, 48 inner-radial, and 96 outer-radial divisions, giving 111,356 triangular elements. A 192·24·48 calculation assesses mesh sensitivity. This is not a Cartesian 100 × 100 mesh. The 100 × 100 visualization grid is separate from the FEM comparison grid.
@@ -104,7 +154,7 @@ $$
 
 Area-weighted relative L2 errors are evaluated at identical FEM element centroids. The stress group uses the Euclidean norm of (σxx, σyy, σxy); the near-interface region is |d| < 0.04. Elements with inconsistent circular/polygonal phase assignment are excluded. Among 51 inputs, 12 fresh shapes and the same shapes with both material ratios set to 15 form a separate holdout (seed 202612032). The record contains 351 evaluations and 14,040 direct pointwise component comparisons.
 
-Table 3. Evaluation scope and comparison settings
+Table 6. Evaluation scope and comparison settings
 
 | Item | Value |
 | --- | --- |
@@ -125,7 +175,7 @@ Fields are compared on common color limits, separating spatial-pattern agreement
 
 The first study uses the saved High model as a common base. A adds a local rank-4 interface correction; B combines local rank 4 with global rank 4; C additionally conditions the basis on geometry and material inputs. The global directions in B address displacement bias away from the interface. C allows these directions to depend explicitly on the center, radius, and logarithmic material ratios.
 
-Table 4. Training conditions for the first modification
+Table 7. Training conditions for the first modification
 
 | Item | Value |
 | --- | --- |
@@ -143,6 +193,33 @@ From A to B, displacement error decreased by approximately 31.3% on fresh in-ran
 Relative to the previous interface model, C reduced fresh-ID displacement error from 4.81% to 1.67%, but increased near-interface stress error from 4.73% to 8.43%. On OOD cases, near-interface heat-flux error increased from 13.74% to 24.43%. Improved displacement alone therefore did not establish accurate derivative fields or constitutive consistency. The next modification jointly addresses primal-field energy and constitutive recovery.
 
 The fresh set in this section differs from the fresh set used in the variational study. Improvements are not computed by linking averages across these sets. Subsequent comparisons use predictions reevaluated on identical inputs.
+
+## 4.1.1 Architecture comparison and invariance check
+
+Table 8. Fieldwise mean errors in the first correction study
+
+| Set / model | T (%) | q (%) | u (%) | σ (%) | near q (%) | near σ (%) |
+| --- | --- | --- | --- | --- | --- | --- |
+| ID / A | 0.406 | 4.063 | 2.462 | 3.188 | 8.416 | 7.346 |
+| ID / B | 0.512 | 4.454 | 1.692 | 3.564 | 9.240 | 8.471 |
+| ID / C | 0.484 | 4.424 | 1.666 | 3.473 | 8.893 | 8.430 |
+| OOD15 / A | 1.834 | 12.094 | 8.179 | 9.031 | 22.811 | 20.529 |
+| OOD15 / B | 1.881 | 13.256 | 6.297 | 10.734 | 25.167 | 24.781 |
+| OOD15 / C | 1.662 | 12.816 | 6.146 | 10.228 | 24.431 | 24.086 |
+
+![Figure 4. Validation physics loss for A, B, and C. Means of three correction seeds recorded every 500 iterations; these are not FEM errors.](../figures/correction_validation_EN.svg)
+
+Global directions improve displacement without ensuring better derivative fields. Additional conditioning in C likewise does not improve every metric. To examine physical independence, the conductivity ratio was fixed at 5 while the elastic ratio varied over 1, 5, 10, and 20. In one-way coupling this change should leave the thermal solution unchanged.
+
+Table 9. Maximum thermal change when varying only elastic ratio
+
+| Model | ΔT (%) | Δq (%) |
+| --- | --- | --- |
+| A | 0.000 | 0.000 |
+| B | 0.000 | 0.000 |
+| C | 0.174 | 0.229 |
+
+A and B show zero change at recorded precision, whereas C changes by 0.174% in temperature and 0.229% in flux. This indicates an unnecessary input dependence in C, without establishing the cause of all its errors. The next step focuses on direct energy stationarity rather than further conditioning.
 
 ## 4.2 Computational formulation of variational correction
 
@@ -198,9 +275,9 @@ The last identity follows by expanding the energy: the cross term vanishes throu
 
 The previous model, B, C, D, and the no-neural variational solver are evaluated on 12 fresh ID inputs against the same FEM reference. The figure compares the main field groups; the following table reports all groups and near-interface metrics.
 
-![Figure 4. Mean errors on fresh in-range inputs. Error bars denote variation across correction seeds.](../figures/fresh_ID_EN.svg)
+![Figure 5. Mean errors on fresh in-range inputs. Error bars denote variation across correction seeds.](../figures/fresh_ID_EN.svg)
 
-Table 5. Relative L2 error against FEM on identical inputs
+Table 10. Relative L2 error against FEM on identical inputs
 
 | Field | Previous (%) | B (%) | C (%) | D (%) | Ritz only (%) |
 | --- | --- | --- | --- | --- | --- |
@@ -219,7 +296,7 @@ D reduces heat-flux, displacement, and stress errors relative to B by 82.7%, 90.
 
 OOD15 sets both conductivity and elastic-modulus ratios to 15 while retaining the fresh-ID shapes. This permits material extrapolation to be assessed on matched geometries. All models in the following table are reevaluated on this latest common test set.
 
-Table 6. Relative L2 error against FEM on identical inputs
+Table 11. Relative L2 error against FEM on identical inputs
 
 | Field | Previous (%) | B (%) | C (%) | D (%) | Ritz only (%) |
 | --- | --- | --- | --- | --- | --- |
@@ -232,7 +309,7 @@ Table 6. Relative L2 error against FEM on identical inputs
 
 Relative to B, D reduces heat-flux and stress errors by 78.9% and 81.3%, and near-interface heat-flux and stress errors by 89.2% and 86.4%. Reduction is defined as 100(1 − eD/eB), so positive values indicate improvement; this quantity differs from the relative error itself.
 
-Table 7. Group-normalized errors of all eight output components
+Table 12. Group-normalized errors of all eight output components
 
 | Component | ID B (%) | ID D (%) | OOD B (%) | OOD D (%) |
 | --- | --- | --- | --- | --- |
@@ -249,13 +326,30 @@ Each component metric uses only that component in the numerator and the norm of 
 
 Reduced mean error does not establish a general guarantee for unevaluated geometries. The evidence is limited to one circular inclusion, the stated position and radius ranges, and selected explicit extensions. Multiple inclusions, noncircular interfaces, and alternative boundary conditions require separate validation.
 
+## 5.2.1 Does the mean gain hold for individual cases?
+
+![Figure 6. Paired B–D comparison on 24 fresh inputs. Each point is a case mean over three correction seeds; points below the diagonal favor D.](../figures/paired_cases_EN.svg)
+
+Table 13. Per-case wins and distribution of D errors
+
+| Field | Wins | Median (%) | Maximum (%) |
+| --- | --- | --- | --- |
+| Temperature | 24/24 | 0.042 | 0.140 |
+| Heat flux | 24/24 | 1.502 | 4.546 |
+| Displacement | 24/24 | 0.322 | 0.817 |
+| Stress | 24/24 | 1.345 | 2.940 |
+| Near flux | 24/24 | 1.714 | 3.985 |
+| Near stress | 24/24 | 2.262 | 5.746 |
+
+D improves the principal field metrics on all 24 cases. Nevertheless, the largest near-stress error remains 5.746% (fresh_OOD15_008), while the largest flux error, 4.546%, occurs in a different case (fresh_OOD15_003). Neither one field map nor a global mean represents accuracy for every input. These 24 cases are not counted as 72 independent inputs.
+
 ## 5.3 Full fields: temperature, heat flux, and horizontal displacement
 
 The field example is the prespecified first fresh OOD case, fresh_OOD15_000, with (cx, cy, R, kᵢ/kₘ, Eᵢ/Eₘ) = (0.5067, 0.6545, 0.1699, 15.0000, 15.0000). B and D use seed 7. Every row for a given component shares the FEM color limits.
 
-![Figure 5. Fields from FEM, B, and D. Values are dimensionless; colorbar extensions indicate values outside the displayed range.](../figures/fields_part1.svg)
+![Figure 7. Fields from FEM, B, and D. Values are dimensionless; colorbar extensions indicate values outside the displayed range.](../figures/fields_part1.svg)
 
-Table 8. Group-normalized component errors for the plotted case
+Table 14. Group-normalized component errors for the plotted case
 
 | Component | B (%) | D (%) |
 | --- | --- | --- |
@@ -270,9 +364,9 @@ D alleviates the excessive near-interface heat-flux variation and global displac
 
 The field example is the prespecified first fresh OOD case, fresh_OOD15_000, with (cx, cy, R, kᵢ/kₘ, Eᵢ/Eₘ) = (0.5067, 0.6545, 0.1699, 15.0000, 15.0000). B and D use seed 7. Every row for a given component shares the FEM color limits.
 
-![Figure 6. Fields from FEM, B, and D. Values are dimensionless; colorbar extensions indicate values outside the displayed range.](../figures/fields_part2.svg)
+![Figure 8. Fields from FEM, B, and D. Values are dimensionless; colorbar extensions indicate values outside the displayed range.](../figures/fields_part2.svg)
 
-Table 9. Group-normalized component errors for the plotted case
+Table 15. Group-normalized component errors for the plotted case
 
 | Component | B (%) | D (%) |
 | --- | --- | --- |
@@ -287,9 +381,9 @@ The principal stress patterns of D are closer to FEM, but local interface transf
 
 The maps show dimensionless prediction-minus-FEM differences. B and D share a symmetric range determined by the maximum absolute difference over all displayed values. No percentile clipping is applied.
 
-![Figure 7. Signed differences in qx and σxx. Color limits are shared within each component.](../figures/signed_differences.svg)
+![Figure 9. Signed differences in qx and σxx. Color limits are shared within each component.](../figures/signed_differences.svg)
 
-Table 10. Substitution at (x, y) = (0.17, 0.23) in the same case
+Table 16. Substitution at (x, y) = (0.17, 0.23) in the same case
 
 | Component | FEM | B | D | D − FEM |
 | --- | --- | --- | --- | --- |
@@ -304,11 +398,35 @@ Table 10. Substitution at (x, y) = (0.17, 0.23) in the same case
 
 This single-location example exposes the actual field values and difference magnitudes; it does not replace whole-domain metrics. All 14,040 point–model–component comparisons remain available in point_values.csv.
 
+## 5.6 Extension across position, radius, and material ratios
+
+These 11 direct tests vary position, size, and material properties. B and D receive identical inputs and are compared with the same FEM solution (seed 7). Inputs are ordered as (cₓ, cᵧ, R, kᵢ/kₘ, Eᵢ/Eₘ); all are dimensionless. Position or material extrapolation should not be interpreted as validation across unrestricted geometry families.
+
+Table 17. Extension inputs and matched-case comparisons
+
+| Case | Input | B q (%) | D q (%) | B σ (%) | D σ (%) |
+| --- | --- | --- | --- | --- | --- |
+| E01 | 0.5 / 0.5 / 0.15 / 1 / 1 | 0.291 | 0.000 | 0.352 | 0.174 |
+| E02 | 0.5 / 0.5 / 0.15 / 5 / 5 | 7.201 | 0.624 | 5.573 | 0.703 |
+| E03 | 0.4 / 0.6 / 0.15 / 5 / 5 | 7.002 | 0.926 | 5.887 | 0.767 |
+| E04 | 0.24 / 0.5 / 0.15 / 5 / 5 | 6.711 | 1.847 | 5.794 | 0.992 |
+| E05 | 0.76 / 0.5 / 0.15 / 5 / 5 | 6.624 | 1.912 | 5.305 | 1.522 |
+| E06 | 0.5 / 0.5 / 0.12 / 5 / 5 | 8.541 | 0.493 | 5.983 | 0.709 |
+| E07 | 0.5 / 0.5 / 0.25 / 5 / 5 | 7.555 | 1.024 | 5.891 | 1.389 |
+| E08 | 0.5 / 0.5 / 0.15 / 8 / 5 | 10.157 | 0.867 | 5.441 | 0.738 |
+| E09 | 0.5 / 0.5 / 0.15 / 20 / 5 | 16.472 | 1.584 | 5.463 | 0.782 |
+| E10 | 0.5 / 0.5 / 0.15 / 5 / 20 | 7.262 | 0.624 | 13.449 | 1.430 |
+| E11 | 0.5 / 0.5 / 0.15 / 0.3 / 5 | 5.007 | 0.371 | 6.592 | 0.836 |
+
+E01 is homogeneous; E02 is the anchor; E03 changes position within range; E04–E05 extrapolate position left and right; E06 uses a smaller radius; and E07 extrapolates to a larger radius. E08 changes conductivity within range; E09–E11 respectively test high conductivity, high stiffness, and low conductivity.
+
+For the homogeneous case, D has a very small flux error of approximately 0.000124%, while stress error is 0.174%. Error levels across different fields should not be treated as equivalent. A displayed value of 0.000 at three decimals is not an exact zero. Inputs and all six metrics for every case are provided in all_case_summary.csv.
+
 ## 6 Neural contribution and computational cost
 
 The no-neural control uses the same analytic trial functions while removing only the neural directions, leaving 213 thermal and 426 mechanical coefficients. On fresh OOD inputs, D lowers heat-flux and stress errors relative to this control by 12.6% and 19.1%, but raises near-interface heat-flux error from 2.693% to 2.713%, approximately 0.8%. The incremental neural benefit is therefore metric-dependent.
 
-Table 11. Additional time per input
+Table 18. Additional time per input
 
 | Model | Setup (s) | Field evaluation (s) |
 | --- | --- | --- |
@@ -318,7 +436,7 @@ Table 11. Additional time per input
 
 Times are recorded means over the 24 fresh inputs on a CPU with two threads, excluding initial weight loading and the reference FEM solve. D setup includes B coefficient fitting. Field evaluation computes eight components at the same FEM centroids. These are measurements from the saved run, not repeated benchmarks or a new timing campaign after the subsequent audit.
 
-Table 12. Maximum transfer and boundary residuals on fresh inputs
+Table 19. Maximum transfer and boundary residuals on fresh inputs
 
 | Model | |jump qₙ| | |jump traction| | |qᵧ outer| | |σxy outer| |
 | --- | --- | --- | --- | --- |
@@ -326,13 +444,43 @@ Table 12. Maximum transfer and boundary residuals on fresh inputs
 | D | 0.7941 | 0.7359 | 0.07045 | 0.03317 |
 | Ritz only | 0.7874 | 0.7389 | 0.08938 | 0.03685 |
 
-Table 12 reports dimensionless absolute values, not percentages. B explicitly enforces normal transfer conditions, whereas D strongly retains primal continuity and essential boundary conditions and treats the remaining conditions weakly. Pointwise normal-flux and traction jumps can therefore remain despite lower mean FEM errors. This is a substantive trade-off of the method.
+Table 19 reports dimensionless absolute values, not percentages. B explicitly enforces normal transfer conditions, whereas D strongly retains primal continuity and essential boundary conditions and treats the remaining conditions weakly. Pointwise normal-flux and traction jumps can therefore remain despite lower mean FEM errors. This is a substantive trade-off of the method.
 
 Final neural amplitudes are generally around 0.05–0.15, indicating that the variational calculation downweights the prior prediction. Much of the large gain comes from the explicit trial space and constitutive recovery. No additional neural training is required, but the original training cost remains, and the present results do not demonstrate faster inference.
 
+## 6.1 Which elements of the variational space contribute?
+
+Quadrature resolution, basis size, and interface enrichment were varied on two development cases to examine the mechanism of variational correction. This is not retuning on the fresh test set, and two cases cannot establish a generally optimal basis.
+
+Table 20. Variational-setting sensitivity on two development cases
+
+| Case / setting | q (%) | u (%) | σ (%) | near q (%) | near σ (%) |
+| --- | --- | --- | --- | --- | --- |
+| ID_000 / main | 0.091 | 0.392 | 1.687 | 0.116 | 2.382 |
+| ID_000 / quadrature_refined | 0.091 | 0.392 | 1.687 | 0.116 | 2.382 |
+| ID_000 / larger_trial_space | 0.040 | 0.114 | 1.100 | 0.068 | 2.444 |
+| ID_000 / without_interface_enrichment | 0.444 | 2.232 | 9.992 | 0.901 | 17.963 |
+| OOD15_000 / main | 2.541 | 0.429 | 2.401 | 3.206 | 3.962 |
+| OOD15_000 / quadrature_refined | 2.541 | 0.429 | 2.401 | 3.206 | 3.962 |
+| OOD15_000 / larger_trial_space | 1.858 | 0.137 | 1.679 | 3.428 | 4.032 |
+| OOD15_000 / without_interface_enrichment | 18.679 | 4.092 | 17.486 | 27.203 | 32.357 |
+
+Removing interface enrichment raises near-stress error from 3.962% to 32.357% on the OOD development case. Enlarging the basis decreases global stress error but slightly increases near-stress error to 4.032%. A larger space therefore does not guarantee better interface accuracy. Agreement at displayed precision under refined quadrature supports integration stability on these two cases; it is not proof of convergence to the exact FEM solution.
+
+Table 21. Coefficients of the frozen neural directions in D
+
+| Set / coefficient | Mean | Minimum | Maximum |
+| --- | --- | --- | --- |
+| ID / alpha_T | 0.098 | 0.041 | 0.213 |
+| ID / alpha_u | 0.129 | 0.050 | 0.325 |
+| OOD15 / alpha_T | 0.064 | 0.021 | 0.105 |
+| OOD15 / alpha_u | 0.074 | 0.042 | 0.109 |
+
+These coefficients are dimensionless, not percentages of explained response or contribution, because they depend on trial-function scaling and correlations. The substantive neural contribution is assessed by the matched no-neural control. A large B-to-D improvement must not be attributed to improved neural weights.
+
 ## 7 Discussion: FEM sensitivity and methodological limits
 
-Table 13. Mean differences between coarse and reference FEM solutions
+Table 22. Mean differences between coarse and reference FEM solutions
 
 | Field | ID (%) | OOD15 (%) |
 | --- | --- | --- |

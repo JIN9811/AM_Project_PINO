@@ -12,6 +12,8 @@ TITLES={
  'EN':['Study objectives','Problem and eight outputs','PINO architecture and training','Interpreting training histories','Global correction','Variational correction','Evaluation protocol and metric','In-range results','Material extrapolation','Field comparison','Signed differences','No-neural control','Cost and interface transfer','Conclusions','Eight components','Settings and FEM sensitivity','References and reproducibility']}
 
 def main():
+ TITLES['KO'][16:16]=['학습 연장 전후의 검증','새 입력 24개의 대응 비교','위치·반지름·물성의 확장','변분 공간의 민감도']
+ TITLES['EN'][16:16]=['Evidence from extended training','Paired comparison on 24 fresh inputs','Position, radius, and material extensions','Sensitivity of the variational space']
  OUT.mkdir(parents=True,exist_ok=True)
  for lang in ['KO','EN']:
   ko=lang=='KO';doc=Document();sec=doc.sections[0]
@@ -36,6 +38,6 @@ def main():
   doc.core_properties.author='';doc.core_properties.last_modified_by=''
   doc.save(OUT/f'MAS560_Speaker_Script_{lang}.docx')
  (ROOT/'deliverables/data/speaker_scripts.json').write_text(json.dumps(SCRIPTS,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
- print('Created KO/EN speaker manuscripts and 17-slide notes registry')
+ print('Created KO/EN speaker manuscripts and 21-slide notes registry')
 
 if __name__=='__main__':main()

@@ -81,6 +81,14 @@ def arrange(body,lang):
     body[-2][0]=h('7 고찰: FEM 민감도와 방법의 한계','7 Discussion: FEM sensitivity and methodological limits',lang)
     body[-2].insert(4,h('8 결론','8 Conclusions',lang))
     body.insert(0,introduction)
+    from report_detail import augment
+    body=augment(body,lang)
+    figure_number=0
+    for page in body:
+        for block in page:
+            if block['type']=='fig':
+                figure_number+=1
+                block['caption']=re.sub(r'((?:그림|Figure) )[\w]+\.',lambda m:m[1]+str(figure_number)+'.',block['caption'])
     # Number tables in reading order and repair cross references consistently.
     mapping={};counter=0
     for page in body:

@@ -11,6 +11,7 @@ process.env.RUNTIME_NODE_MODULES ||= path.join(RT,'node/node_modules');
 const SKILL=process.env.CODEX_PRESENTATIONS_SKILL || 'C:/Users/user/.codex/plugins/cache/openai-primary-runtime/presentations/26.1119.11507/skills/presentations';
 const {finalizePresentation,applyPresentationChartFont}=await import(pathToFileURL(path.join(SKILL,'container_tools/artifact_tool_utils.mjs')).href);
 const E=JSON.parse(await fs.readFile(path.join(ROOT,'deliverables/data/evidence.json'),'utf8'));
+const DETAIL=JSON.parse(await fs.readFile(path.join(ROOT,'deliverables/data/detail_evidence.json'),'utf8'));
 const SPEAKERS=JSON.parse(await fs.readFile(path.join(ROOT,'deliverables/data/speaker_scripts.json'),'utf8'));
 const history=JSON.parse(await fs.readFile(path.join(ROOT,'results/gpu_10x/training_history.json'),'utf8'));
 const STYLE=JSON.parse(await fs.readFile(path.join(ROOT,'scripts/publication/style.json'),'utf8'));
@@ -78,8 +79,8 @@ async function build(lang){
   // 1
   let s=base(t('이종 열탄성 문제의 PINO와 변분 보정','PINO with variational correction\nfor heterogeneous thermoelasticity'),
     'MAS560  ·  2026.12.04',
-    t('이 발표는 R3 기반 PINO의 기준 학습, 전역 보정, 변분 보정을 통합한다. 14장까지 본 발표이고 15–17장은 보충 자료이다. 핵심 결과는 새 물성비 15 입력에서의 열유속 및 응력 오차 감소이며 추가 계산 비용을 함께 평가한다.',
-      'This presentation integrates baseline R3 PINO training, global correction, and variational correction. Slides 1–14 form the main talk; slides 15–17 are supplementary. The central result is reduced flux and stress error on fresh material-ratio-15 inputs, assessed together with additional cost.'));
+    t('이 발표는 R3 기반 PINO의 기준 학습, 전역 보정, 변분 보정을 통합한다. 14장까지 본 발표이고 15–21장은 보충 자료이다. 핵심 결과는 새 물성비 15 입력에서의 열유속 및 응력 오차 감소이며 추가 계산 비용을 함께 평가한다.',
+      'This presentation integrates baseline R3 PINO training, global correction, and variational correction. Slides 1–14 form the main talk; slides 15–21 are supplementary. The central result is reduced flux and stress error on fresh material-ratio-15 inputs, assessed together with additional cost.'));
   txt(s,t('전역 보정과 Rayleigh–Ritz 정식화','Global correction and Rayleigh–Ritz formulation'),60,210,1120,80,27,false,C.global_local);
   txt(s,t('이종 재료 계면에서의 열유속·응력 정확도 평가','Assessing heat-flux and stress accuracy at material interfaces'),60,344,1120,100,28);
   txt(s,t('기준 PINO  →  전역 보정  →  변분 보정','Baseline PINO  →  global correction  →  variational correction'),60,491,1120,60,23,false,C.ritz);
@@ -232,7 +233,27 @@ async function build(lang){
     [t('열유속','Flux'),t('응력','Stress'),t('계면 열유속','Near flux'),t('계면 응력','Near stress')][i],E.reference.fresh_ID[k].toFixed(3),E.reference.fresh_OOD15[k].toFixed(3)]),
     700,160,520,350,[240,140,140],18);
   txt(s,t('격자 민감도는 참해 오차의 상한 또는 신뢰구간이 아니다.','Mesh sensitivity is not an error bound or a confidence interval.'),65,578,1150,65,21,true);
-  // 17
+  // 17–20: detailed evidence supporting the main causal argument.
+  s=base(t('학습 연장만으로는 충분하지 않았다','Extended training alone was insufficient'),t('보충 자료','Supplement'),'Matched 16 inputs; both training budget and device changed.','results/gpu_10x/summary.csv');
+  const metricNames=t(['온도','열유속','변위','응력','계면 열유속','계면 응력'],['Temperature','Heat flux','Displacement','Stress','Near flux','Near stress']);
+  nativeTable(s,[t('물리량','Field'),'ID before (%)','ID after (%)','OOD before (%)','OOD after (%)'],
+    E.keys.map((k,i)=>[metricNames[i],...['ID','OOD15'].flatMap(g=>['before','extended'].map(p=>DETAIL.baseline[p][g][k].toFixed(3)))]),
+    65,160,1150,350,[230,230,230,230,230],19);
+  statement(s,t('OOD 계면 응력: 6.714% → 13.869%','OOD near-stress: 6.714% → 13.869%'),t('추가 반복의 한계를 확인한 뒤 보정 공간과 물리 정식화를 바꾸었다.','This limitation motivated changing the correction space and physical formulation.'),555);
+  s=base(t('평균 개선을 24개 사례에서 확인','Checking the mean gain across 24 cases'),t('보충 자료','Supplement'),'Each point is a case mean over three correction seeds; 24 inputs, not 72.','results/variational_ritz/per_case.csv');
+  await image(s,'paired_cases_'+lang,55,135,760,530);
+  txt(s,t('주요 장: 24 / 24 사례 개선','Principal fields:\n24 / 24 improve'),850,192,365,100,26,true,C.ritz);
+  txt(s,t('최대 계면 응력 오차\n5.746%','Maximum near-stress error\n5.746%'),850,337,365,100,24,true);
+  txt(s,t('점 1개 = 입력 1개의 seed 평균\n\n전체 사례와 입력은 CSV 제공','Each point: one input\nMean of 3 seeds\n\nFull data: CSV'),850,480,365,135,18);
+  s=base(t('다른 위치·크기·물성으로 직접 확장','Direct tests of position, size, and materials'),t('보충 자료','Supplement'),'Seed 7; full input tuples and all six metrics are in the report and all_case_summary.csv.','configs/extension_cases.json');
+  const extLabels=t(['균질재','기준','범위 내 위치','왼쪽 위치','오른쪽 위치','작은 반지름','큰 반지름','범위 내 전도도','높은 전도도','높은 강성','낮은 전도도'],['Homogeneous','Anchor','ID position','Left position','Right position','Small radius','Large radius','ID conductivity','High conductivity','High stiffness','Low conductivity']);
+  nativeTable(s,[t('입력 사례','Input case'),'B q (%)','D q (%)','B σ (%)','D σ (%)'],DETAIL.extensions.map((v,i)=>[v.code+' '+extLabels[i],...['global_q','global_s'].flatMap(k=>['B','D'].map(m=>v[m][k].toFixed(3)))]),65,140,1150,465,[350,200,200,200,200],17);
+  txt(s,t('정확한 입력은 보고서에 제시 · 단일 원형 개재물 · 0.000은 반올림 값','Exact inputs are listed in the report · Single circular inclusion · 0.000 is rounded'),65,631,1150,45,17);
+  s=base(t('계면 보강은 중요하지만 큰 기저가 항상 낫지는 않다','Interface enrichment matters; larger is not always better'),t('보충 자료','Supplement'),'Two development cases; not tuning on the fresh holdout.','results/variational_ritz/sensitivity/sensitivity.csv');
+  const settingLabel={main:'main',quadrature_refined:'refined',larger_trial_space:'larger',without_interface_enrichment:'no-interface'};
+  nativeTable(s,['Case / setting','q (%)','σ (%)','near q (%)','near σ (%)'],DETAIL.sensitivity.map(v=>[v.case+' / '+(settingLabel[v.setting]||v.setting),...['global_q','global_s','near_q','near_s'].map(k=>v[k].toFixed(3))]),65,150,1150,390,[390,190,190,190,190],17);
+  statement(s,t('계면 함수 제거: OOD 계면 응력 3.962% → 32.357%','Removing enrichment: OOD near-stress 3.962% → 32.357%'),t('두 개발 사례의 근거이며, 전체 형상군에 대한 최적성 증명은 아니다.','Evidence from two development cases; not proof of optimality across geometries.'),565);
+  // 21
   s=base(t('참고문헌과 재현 자료','References and reproducibility'),t('보충 자료','Supplement'),
     'Primary references: https://doi.org/10.1002/nme.7388 ; https://openreview.net/forum?id=c8P9NQVtmnO ; https://arxiv.org/abs/2111.03794 ; https://arxiv.org/abs/1710.00211 . Source package contains editable SVG paths, CSV data, native chart workbooks, and editable report equations.','README.md');
   const refs=[
@@ -265,7 +286,7 @@ async function build(lang){
     integrityValidatorPath:path.join(SKILL,'container_tools/inspect_presentation_package_integrity.py'),
     layoutValidatorPath:path.join(SKILL,'container_tools/inspect_presentation_layout_geometry.py'),
     layoutArgs:['--expected-slide-size-emu','12192000,6858000','--validate-bullet-geometry','--validate-heading-fit',...owners.flatMap(n=>['--require-native-table-slide',String(n)])],
-    explicitTotalSlideCount:17,requiredNativeChartOwnerSlides:[...new Set(charts)],requiredNativeTableOwnerSlides:owners,
+    explicitTotalSlideCount:21,requiredNativeChartOwnerSlides:[...new Set(charts)],requiredNativeTableOwnerSlides:owners,
     materializeLiteralChartWorkbooks:true,fontPolicy:{basis:'design',families:ko?['Arial','Malgun Gothic','Cambria Math']:['Arial','Cambria Math']},verifyArtifactToolImport:true,
     receiptPath:path.join(work,'validation.json')});
   await fs.copyFile(final,path.join(ROOT,'deliverables/slides',`MAS560_Conference_${lang}.pptx`));

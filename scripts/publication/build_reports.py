@@ -55,7 +55,6 @@ def build(lang):
             kind=block['type']
             if kind in ['p','ref','h','title','subtitle']:
                 style={'p':'Normal','ref':'Normal','h':'Heading 1','title':'Title','subtitle':'Subtitle'}[kind]
-                block['text']=block['text'].replace('표 7은 백분율','표 8은 백분율').replace('Table 7 reports dimensionless','Table 8 reports dimensionless')
                 pp=doc.add_paragraph(block['text'],style=style)
                 if kind=='ref':
                     pp.paragraph_format.space_after=Pt(7)
@@ -150,7 +149,7 @@ def build(lang):
     parts['[Content_Types].xml']=etree.tostring(ct,xml_declaration=True,encoding='UTF-8',standalone=True)
     with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED) as z:
         for name,data in parts.items():z.writestr(name,data)
-    (OUT/f'MAS560_Report_{lang}.md').write_text('\n'.join(source),encoding='utf-8')
+    (OUT/f'MAS560_Report_{lang}.md').write_text('\n'.join(source),encoding='utf-8',newline='\n')
     print(lang,'equations',equation_count,'figures',len(svg_pairs),'bytes',path.stat().st_size)
 
 

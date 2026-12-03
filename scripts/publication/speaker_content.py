@@ -354,3 +354,5 @@ The repository contains implementation code, recorded results, a reproduction no
 [Closing sentence] These results assess the benefits and limitations of correction within the stated problem scope. Thank you.'''
 }
 ]
+from speaker_detail import extend
+SCRIPTS=extend(SCRIPTS)

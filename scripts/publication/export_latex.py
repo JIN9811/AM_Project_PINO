@@ -20,7 +20,7 @@ def main():
             for b in blocks:
                 kind=b['type']
                 if kind in ['p','ref','title','subtitle','h']:
-                    text=esc(b['text'].replace('표 7은 백분율','표 8은 백분율').replace('Table 7 reports dimensionless','Table 8 reports dimensionless'))
+                    text=esc(b['text'])
                     if kind=='title':out.append(r'{\sffamily\Large\bfseries '+text.replace('\n',r'\\')+r'\par}')
                     elif kind=='h':out.append(r'\section*{'+text+'}')
                     elif kind=='subtitle':out.append(r'{\sffamily\small '+text+r'\par}')
@@ -34,7 +34,7 @@ def main():
                     out.extend(' & '.join(esc(v) for v in row)+r'\\' for row in b['rows'])
                     out.extend([r'\bottomrule',r'\end{tabularx}',r'}'])
         out.append(r'\end{document}')
-        (ROOT/f'deliverables/reports/MAS560_Report_{lang}.tex').write_text('\n'.join(out),encoding='utf-8')
+        (ROOT/f'deliverables/reports/MAS560_Report_{lang}.tex').write_text('\n'.join(out),encoding='utf-8',newline='\n')
     print('Exported KO/EN XeLaTeX sources')
 
 if __name__=='__main__':main()
