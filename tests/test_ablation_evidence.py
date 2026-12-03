@@ -9,6 +9,30 @@ from evidence import pin_manifest, save_case, load_case, atomic_torch_save
 
 
 class EvidenceTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform=='win32','Windows sharing violation regression')
+    def test_progress_write_survives_transient_windows_reader_lock(self):
+        import ctypes
+        from ctypes import wintypes
+        import threading
+        from run import save_json
+        kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+        kernel.CreateFileW.argtypes=[wintypes.LPCWSTR,wintypes.DWORD,wintypes.DWORD,
+                                    wintypes.LPVOID,wintypes.DWORD,wintypes.DWORD,wintypes.HANDLE]
+        kernel.CreateFileW.restype=wintypes.HANDLE
+        kernel.CloseHandle.argtypes=[wintypes.HANDLE]
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'status.json'; save_json(p,{'step':1})
+            # A reader permits read/write sharing but temporarily blocks replacement.
+            handle=kernel.CreateFileW(str(p),0x80000000,3,None,3,0x80,None)
+            self.assertNotEqual(handle,ctypes.c_void_p(-1).value)
+            release=threading.Timer(.12,lambda:kernel.CloseHandle(handle))
+            release.start()
+            try:
+                save_json(p,{'step':2})
+            finally:
+                release.join()
+            self.assertEqual(json.loads(p.read_text()),{'step':2})
+
     def test_changed_manifest_is_rejected_and_original_preserved(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'manifest.json'

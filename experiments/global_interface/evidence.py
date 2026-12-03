@@ -2,11 +2,24 @@
 import json
 import os
 from pathlib import Path
+import time
+
+
+def replace_file(source,destination):
+    """Keep the prior file intact while a Windows reader briefly denies deletion."""
+    for attempt in range(10):
+        try:
+            os.replace(source,destination)
+            return
+        except PermissionError as exc:
+            if os.name!='nt' or getattr(exc,'winerror',None) not in (5,32,33) or attempt==9:
+                raise
+            time.sleep(min(.02*2**attempt,.25))
 
 
 def save_json(path,obj):
     path=Path(path); tmp=path.with_suffix(path.suffix+'.tmp')
-    tmp.write_text(json.dumps(obj,indent=2,allow_nan=False),encoding='utf-8'); os.replace(tmp,path)
+    tmp.write_text(json.dumps(obj,indent=2,allow_nan=False),encoding='utf-8'); replace_file(tmp,path)
 
 
 def pin_manifest(path,identity):
@@ -20,7 +33,7 @@ def pin_manifest(path,identity):
 def atomic_torch_save(obj,path):
     import torch
     path=Path(path); tmp=path.with_name(path.name+'.tmp')
-    torch.save(obj,tmp); os.replace(tmp,path)
+    torch.save(obj,tmp); replace_file(tmp,path)
 
 
 def check_case(bundle,cid,models):

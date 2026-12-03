@@ -13,12 +13,7 @@ import torch
 from model import CorrectionBasis, ROOT, VARIANTS
 import mixed_thermoelastic_pino as mx
 import interface_basis_pino as core
-from evidence import pin_manifest, atomic_torch_save
-
-
-def save_json(path,obj):
-    path=Path(path); tmp=path.with_suffix('.tmp')
-    tmp.write_text(json.dumps(obj,indent=2,allow_nan=False),encoding='utf-8'); os.replace(tmp,path)
+from evidence import pin_manifest, atomic_torch_save, save_json
 
 
 def digest(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
