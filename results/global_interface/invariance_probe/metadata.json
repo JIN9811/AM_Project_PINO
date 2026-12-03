@@ -1,0 +1,34 @@
+{
+  "status": "completed",
+  "geometry": [
+    0.5,
+    0.5,
+    0.15
+  ],
+  "k_ratio": 5,
+  "E_ratios": [
+    5,
+    1,
+    10,
+    20
+  ],
+  "reference_E": 5,
+  "fit_seed": 7348,
+  "fit_points": 2048,
+  "grid": [
+    51,
+    51
+  ],
+  "coordinate_range": [
+    0.01,
+    0.99
+  ],
+  "weight_sha256": {
+    "high_local": "446d73ec3588d1386f152bb93c09e565302746234029ad8eb20fe2215b264d87",
+    "global_local": "fef13b9bc02bc90ba259050a823d49c86bead886096d8d870d18e51d7d706a74",
+    "conditioned": "547fded26ba69b8c678c9e1a73dfc819e6c8eb57b3e136da7adfbc332cacf70a"
+  },
+  "baseline_high_sha256": "7b9cc1244a7f799991bcbac1389d44d608986a9df909e4fd777b427e5b51f85c",
+  "definition": "relative grid L2 change against the same predictor at E_ratio=5; not FEM error",
+  "seed_scope": "correction seed 7 only"
+}

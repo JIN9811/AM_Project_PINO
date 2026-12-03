@@ -1,0 +1,13 @@
+{
+  "source_csv_sha256": "5a9586ee8608f412eee8eb55d16e2054d01fc9c4b0cbf2b32c109dccba845a0d",
+  "maximum_recomputed_metric_difference": 0.0,
+  "original_files_modified": false,
+  "field_colormap": "turbo",
+  "difference_colormap": "RdBu_r",
+  "limits": "FEM min/max for fields; common symmetric full error range per column; no percentile clipping",
+  "fit_point_seed": 200007,
+  "cases": [
+    "ID_000",
+    "OOD15_000"
+  ]
+}

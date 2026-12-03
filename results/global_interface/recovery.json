@@ -1,0 +1,50 @@
+{
+  "reason": "Windows transient reader lock prevented atomic progress-file replacement",
+  "error": "PermissionError WinError 5",
+  "failed_stage": "high_local_seed27/mech",
+  "failed_progress_step": 1100,
+  "resume_step": 1000,
+  "replayed_steps": 100,
+  "last_written_status": {
+    "status": "training",
+    "variant": "high_local",
+    "seed": 27,
+    "physics": "mech",
+    "step": 1050,
+    "stage_steps": 3000,
+    "completed_steps": 40050,
+    "total_steps": 54000,
+    "percent": 74.16666666666667,
+    "loss": 0.0029426992405205965,
+    "elapsed_seconds": 9824.367295200005,
+    "updated": "2026-12-03T11:47:29.658908+00:00"
+  },
+  "failed_attempt_status": {
+    "status": "training",
+    "variant": "high_local",
+    "seed": 27,
+    "physics": "mech",
+    "step": 1100,
+    "stage_steps": 3000,
+    "completed_steps": 40100,
+    "total_steps": 54000,
+    "percent": 74.25925925925925,
+    "loss": 0.004079110454767942,
+    "elapsed_seconds": 9836.655122499913,
+    "updated": "2026-12-03T11:47:41.946627+00:00"
+  },
+  "initial_invocation_seconds": 9836.655122499913,
+  "checkpoint_seconds": 250.4179453998804,
+  "checkpoint_sha256": "5afbe45b19cf258d48c0b6ced94295579cc706e5b1eb78f6c6df27ff6ba9e9d0",
+  "resume_started_utc": "2026-12-03T11:50:33.412409+00:00",
+  "resumed_commit": "659e7b2d0fd50ffd0a0220ddecc7ed5083cb682f",
+  "objective_ast_unchanged": true,
+  "optimizer_scheduler_and_rng_restored": true,
+  "replay_verification": {
+    "step": 1100,
+    "loss_before": 0.004079110454767942,
+    "loss_after": 0.004079110454767942,
+    "exact_float_match": true,
+    "observation": "Read from status.json at 2026-12-03T11:51:03.063932+00:00; persisted after the next status update. Rounded loss also agrees in the resumed stdout log."
+  }
+}

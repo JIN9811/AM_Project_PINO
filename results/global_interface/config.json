@@ -1,0 +1,39 @@
+{
+  "variants": [
+    "high_local",
+    "global_local",
+    "conditioned"
+  ],
+  "seeds": [
+    7,
+    17,
+    27
+  ],
+  "steps": 3000,
+  "batch": 8,
+  "points": 512,
+  "lr": 0.001,
+  "ridge": 0.0001,
+  "diversity": 0.001,
+  "local_rank": 4,
+  "global_rank": 4,
+  "width": 32,
+  "checkpoint_every": 500,
+  "validation_cases": 4,
+  "validation_points": 512,
+  "validation_seed": 482391,
+  "heldout_seed": 202612031,
+  "heldout_cases": 12,
+  "fem": [
+    384,
+    48,
+    96
+  ],
+  "coarse_fem": [
+    192,
+    24,
+    48
+  ],
+  "test_points": 2048,
+  "near_band": 0.04
+}

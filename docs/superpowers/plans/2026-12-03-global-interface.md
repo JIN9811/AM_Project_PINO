@@ -27,14 +27,15 @@ Interface: CorrectionBasis(kind, variant, local_rank=4, global_rank=4, width=32)
 Files: experiments/global_interface/run.py, evaluate.py, configs/global_interface.json.
 - [x] Implement reproducible GPU training, independent physics validation, periodic checkpoints, resume and progress records.
 - [x] Smoke train/reload both physics and all variants; verify finite gradients and immutable base weights.
-- [ ] Execute 3,000 + 3,000 steps for all variants and correction seeds 7,17,27.
-- [ ] Evaluate against identical fine FEM cases; recompute summary from raw records.
+- [x] Execute 3,000 + 3,000 steps for all variants and correction seeds 7,17,27.
+- [x] Evaluate against identical fine FEM cases; recompute summary from raw records.
 
 ### Task 3: Reporting and publication
 Files: experiments/global_interface/report.py, docs/GLOBAL_INTERFACE_KO.md, results/global_interface/, README.md, CI validation.
-- [ ] Generate loss, accuracy and field figures, with legends outside data areas.
-- [ ] Explain formula, parameters, checkpoint selection, costs, seed scope and gains/degradation.
-- [ ] Verify all results, run regression checks, review branch and commit/push to public main.
+- [x] Generate loss, accuracy and field figures, with legends outside data areas.
+- [x] Explain formula, parameters, checkpoint selection, costs, seed scope and gains/degradation.
+- [x] Verify all results, run regression checks and review branch.
+- [ ] Commit/push to public main and verify the published revision.
 
 ## Execution ledger
 2026-12-03: Clean baseline validation passed (140,000 losses, 672 summary values). Ruling: use a feature branch in the user-prioritized desktop checkout; no checkout relocation. User already authorized implementation and publication, so no additional approval gate. Another GPU training is active and will not be stopped. Equal-step primary comparisons, measured wall time reported with GPU contention caveat.
@@ -54,3 +55,11 @@ Ruling: include two explicitly separate post-hoc development diagnostics: reuse 
 Publication preparation: allowlist export excludes FEM caches and optimizer states, fingerprints every exported file, and rejects conflicting destination files. Notebook code and all scripts compile; the ten numerical/recovery tests pass. Actual notebook execution and full evidence validation await completion of all training and FEM evaluation.
 
 2026-12-03 20:47 KST: The initial trainer stopped while replacing status.tmp at high_local/seed27/mech step 1100. Windows error 5 was reproduced using a genuine Windows reader handle that briefly denies file replacement. A new regression test failed before the fix. Centralized atomic replacement now retries transient Windows sharing/access errors for a bounded interval and preserves the prior file; all 11 tests pass. Resume uses the intact step-1000 optimizer/RNG checkpoint, so 100 uncheckpointed steps are replayed. No model, residual, sampling, optimizer, or budget changes are introduced. The initial and resumed implementation revisions are recorded separately; elapsed time for the failed invocation and the interruption are retained.
+
+2026-12-03 completion: all 18 stages finished with 54,000 retained steps. Replayed step 1100 exactly matched the original recorded loss. Full evaluation finished for 51 inputs, 612 case/model/seed combinations and 24,480 point/field values. All selected checkpoints were step 3000; this is a fixed-budget comparison, not proof of full convergence. Recorded active runtime was 13,080.592 seconds, including discarded work and excluding recovery downtime and FEM evaluation.
+
+New holdout interpretation: C reduced displacement error from 4.815% to 1.666% within the training range and from 15.155% to 6.146% at material ratios 15, while flux/stress and near-interface errors worsened against the previous model. A-to-B displacement reductions were 31.3% and 23.0%; B-to-C reductions were only 1.5% and 2.4%, with greater correction-seed variation for C. Reported observations are distinguished from unproven explanations involving residual weighting and finite correction capacity. No overall superiority claim is made.
+
+Presentation completed following user feedback: explain the first improvement in the introduction; use intuitive model names and common colors across current reports, notebook and live dashboard; add scientific interpretation rather than translation. Baseline field figures were recomputed with the original weights and fit points, with maximum difference from recorded metrics equal to zero. Original sources and previous numerical results remain unchanged.
+
+Final local verification: 11 new numerical/evidence tests, 74 original checks and 9 monitor tests passed. Original, extension and new full-result validators passed. All five notebook code cells executed successfully, with an embedded plot and a fresh eight-field FEM comparison. Inspected plot legends, colorbars and dashboard results; 56 current document links resolve. Publication contains allowlisted evidence and derived figures, with 293 artifact fingerprints; optimizer states, FEM caches, source PDFs and personal paths are excluded. Public main publication is the remaining integration step.

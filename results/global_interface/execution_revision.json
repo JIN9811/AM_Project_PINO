@@ -1,0 +1,5 @@
+{
+  "training_commit": "cbfe3269bda7753d970d6422b012264dc27c3cad",
+  "note": "Initial trainer used cbfe326; after a Windows progress-file sharing error at step 1100 of high_local/seed27/mech, resumed from optimizer/RNG checkpoint step 1000. Subsequent runner changes only harden storage/recovery; objective, model, sampling and optimizer are unchanged. See recovery.json and resumed_implementation_sha256.json.",
+  "resumed_training_commit": "659e7b2d0fd50ffd0a0220ddecc7ed5083cb682f"
+}

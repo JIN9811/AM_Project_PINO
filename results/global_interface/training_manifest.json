@@ -1,0 +1,56 @@
+{
+  "config": {
+    "variants": [
+      "high_local",
+      "global_local",
+      "conditioned"
+    ],
+    "seeds": [
+      7,
+      17,
+      27
+    ],
+    "steps": 3000,
+    "batch": 8,
+    "points": 512,
+    "lr": 0.001,
+    "ridge": 0.0001,
+    "diversity": 0.001,
+    "local_rank": 4,
+    "global_rank": 4,
+    "width": 32,
+    "checkpoint_every": 500,
+    "validation_cases": 4,
+    "validation_points": 512,
+    "validation_seed": 482391,
+    "heldout_seed": 202612031,
+    "heldout_cases": 12,
+    "fem": [
+      384,
+      48,
+      96
+    ],
+    "coarse_fem": [
+      192,
+      24,
+      48
+    ],
+    "test_points": 2048,
+    "near_band": 0.04
+  },
+  "base_sha256": {
+    "mech_basis.pt": "c7a228c4b240264d895583c08b458862add679960cead46382aff4637c99eca7",
+    "mech_high.pt": "9990fe63ba9ddeef6f5e27f83d5c85a189dca10634dcc7a59a2cf86ce2311e19",
+    "mech_low.pt": "1f1fcb69be9609bcc482675f9e57e342529349189428b70e2be50f584e066f3f",
+    "thermal_basis.pt": "10e126f8eec3f9e87400b18cb9af0ac1b9ab828f3b541f17e49b48b0fa59581a",
+    "thermal_high.pt": "7b9cc1244a7f799991bcbac1389d44d608986a9df909e4fd777b427e5b51f85c",
+    "thermal_low.pt": "fef3da8fc069214e07f19a681f573920e270930e1eb24222979dfa0a430b20b9"
+  },
+  "device": "cuda",
+  "torch": "2.11.0+cu128",
+  "model_sha256": "cdfc4e4ab8b068ef3dfa71722f1f6998d139fc302d352b59c3c0b30f73f263b7",
+  "numerical_sources": {
+    "mixed_thermoelastic_pino.py": "e8aff80b59dd5d2d498486d51d51e09b3eb57c0119a7caa566b4e582725217b8",
+    "interface_basis_pino.py": "a03e6115819d4f0831ef3f38bc65de3feba4750e204020aee61177d570088c5e"
+  }
+}

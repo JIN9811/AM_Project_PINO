@@ -1,4 +1,6 @@
-# 최종 실험 결과
+# 기준 실험: R3 학습량 확대 결과
+
+추가 개선안의 비교와 해석은 [전체 영역·계면 보정 보고서](GLOBAL_INTERFACE_KO.md)에 있습니다. 이 문서는 그 이전 기준 실험을 보존합니다.
 
 ## 실행 완료 및 검증
 
@@ -98,31 +100,33 @@
 
 ![실제 학습 loss](figures/training_curves.png)
 
+색은 보정 방식과 기본모델에 공통으로 대응합니다. 흐린 선은 저장된 loss, 진한 선은 250회 이동평균입니다.
+
 미니배치와 collocation 점이 달라지므로 loss는 단조 감소하지 않습니다. 마지막 iteration 값 하나를 최적 모델 선정 기준이나 FEM 오차의 대용 지표로 사용하지 않습니다. 이번 실행에는 validation 기반 best checkpoint 선택이 없으며 stage 마지막 가중치를 평가했습니다.
 
 ## 실제 물리장과 차이 그림
 
-원본 평가 스크립트가 각 그룹 첫 사례에 대해 생성한 그림입니다. 논문에서 복사한 figure가 아닙니다. 전체 사례의 평가는 CSV에 있습니다.
+저장된 가중치와 원래 계수 추정 점으로 각 그룹 첫 사례를 다시 계산하고, 기존 CSV와 수치가 일치하는지 확인한 뒤 공통 색상으로 그렸습니다. 생성 코드는 `scripts/restyle_baseline_figures.py`이며, 원래 결과 파일은 보존했습니다. 물리장은 FEM의 범위, 차이는 0 중심의 공통 대칭 범위를 사용하며 백분위수 절단은 하지 않습니다. 전체 사례의 평가는 CSV에 있습니다.
 
 ### ID
 
-![ID thermal fields](../results/gpu_10x/fields_ID_thermal.png)
+![ID thermal fields](figures/baseline_fields_ID_thermal.png)
 
-![ID mechanical fields](../results/gpu_10x/fields_ID_mech.png)
+![ID mechanical fields](figures/baseline_fields_ID_mech.png)
 
-![ID thermal differences](../results/gpu_10x/error_ID_thermal.png)
+![ID thermal differences](figures/baseline_error_ID_thermal.png)
 
-![ID mechanical differences](../results/gpu_10x/error_ID_mech.png)
+![ID mechanical differences](figures/baseline_error_ID_mech.png)
 
 ### OOD15
 
-![OOD15 thermal fields](../results/gpu_10x/fields_OOD15_thermal.png)
+![OOD15 thermal fields](figures/baseline_fields_OOD15_thermal.png)
 
-![OOD15 mechanical fields](../results/gpu_10x/fields_OOD15_mech.png)
+![OOD15 mechanical fields](figures/baseline_fields_OOD15_mech.png)
 
-![OOD15 thermal differences](../results/gpu_10x/error_OOD15_thermal.png)
+![OOD15 thermal differences](figures/baseline_error_OOD15_thermal.png)
 
-![OOD15 mechanical differences](../results/gpu_10x/error_OOD15_mech.png)
+![OOD15 mechanical differences](figures/baseline_error_OOD15_mech.png)
 
 ## 해석 범위
 

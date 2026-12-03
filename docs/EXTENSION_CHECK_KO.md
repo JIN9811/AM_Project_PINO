@@ -22,7 +22,7 @@
 
 회색 점선은 anchor 형상입니다. Homogeneous와 position_ID를 제외한 사례는 anchor에서 한 입력 변수씩 바꾸었습니다.
 
-![검증 형상](../results/extension_check/test_geometries.png)
+![검증 형상](figures/test_geometries.png)
 
 ## 균질 문제에 직접 수치 대입
 

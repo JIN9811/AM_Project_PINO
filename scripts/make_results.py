@@ -7,6 +7,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from plot_style import MODEL_COLORS, apply_style
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN, BASE = ROOT/'results/gpu_10x', ROOT/'results/baseline_cpu'
@@ -27,20 +28,19 @@ def main():
     cur = {(r['group'],r['model']):r for r in current}
     old = {(r['group'],r['model']):r for r in baseline}
     history, timings = load(RUN/'training_history.json'), load(RUN/'training_seconds.json')
-    plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'axes.spines.top':False,
-                        'axes.spines.right':False,'axes.titleweight':'semibold','axes.labelcolor':'#536174',
-                        'xtick.color':'#536174','ytick.color':'#536174','savefig.facecolor':'white'})
+    apply_style()
     fig,axes=plt.subplots(2,3,figsize=(12,6.6),layout='constrained')
     for ax,name in zip(axes.flat,NAMES):
         y=np.array(history[name]); x=np.arange(1,len(y)+1)
         cumulative=np.concatenate(([0.],np.cumsum(y)))
         start=np.maximum(0,x-250); mean=(cumulative[x]-cumulative[start])/(x-start)
-        ax.semilogy(x,y,color='#83a9c7',alpha=.25,lw=.45,label='Recorded loss',rasterized=True)
-        ax.semilogy(x,mean,color='#076d7b',lw=1.6,label='250-step moving mean')
+        color=MODEL_COLORS['proposed' if name.endswith('basis') else name.rsplit('_',1)[1]]
+        ax.semilogy(x,y,color=color,alpha=.2,lw=.45,label='Recorded loss',rasterized=True)
+        ax.semilogy(x,mean,color=color,lw=1.6,label='250-step moving mean')
         ax.set_title(name.replace('_',' ').title(),loc='left',fontsize=11)
         ax.set_xlabel('Iteration'); ax.set_ylabel('Query MSE' if name.endswith('basis') else 'FOSLS')
         ax.grid(axis='y',alpha=.15); ax.set_xlim(1,len(y))
-    axes.flat[0].legend(frameon=False,fontsize=8)
+    # Raw and moving-average curves use opacity, preserving each model's color.
     fig.suptitle('Actual GPU training histories | seed 7 | 140,000 iterations',fontsize=15,fontweight='bold')
     fig.savefig(OUT/'training_curves.png',dpi=180); plt.close(fig)
 
@@ -50,8 +50,8 @@ def main():
     for ax,group in zip(axes,['ID','OOD15']):
         yy=np.arange(len(METRICS)); a=[100*float(old[group,'proposed'][k+'_mean']) for k,_ in METRICS]
         b=[100*float(cur[group,'proposed'][k+'_mean']) for k,_ in METRICS]
-        ax.barh(yy-.18,a,height=.33,color='#bdc7d6',label='Baseline: Base 3,000 / Basis 1,000 steps')
-        ax.barh(yy+.18,b,height=.33,color='#087f8c',label='Extended: Base 30,000 / Basis 10,000 steps')
+        ax.barh(yy-.18,a,height=.33,color=MODEL_COLORS['proposed'],alpha=.4,hatch='//',label='Earlier budget: Base 3,000 / Correction 1,000 steps')
+        ax.barh(yy+.18,b,height=.33,color=MODEL_COLORS['proposed'],label='Extended budget: Base 30,000 / Correction 10,000 steps')
         for values,offset in [(a,-.18),(b,.18)]:
             for yi,v in zip(yy,values): ax.text(v+max(a+b)*.015,yi+offset,f'{v:.2f}',va='center',fontsize=9)
         ax.set_yticks(yy,[label for _,label in METRICS]); ax.invert_yaxis()
@@ -62,7 +62,8 @@ def main():
     fig.suptitle('FEM comparison by training budget',y=.985,fontsize=15,fontweight='bold')
     fig.savefig(OUT/'budget_comparison.png',dpi=180); plt.close(fig)
 
-    lines=['# 최종 실험 결과','', '## 실행 완료 및 검증','']
+    lines=['# 기준 실험: R3 학습량 확대 결과','',
+           '추가 개선안의 비교와 해석은 [전체 영역·계면 보정 보고서](GLOBAL_INTERFACE_KO.md)에 있습니다. 이 문서는 그 이전 기준 실험을 보존합니다.','', '## 실행 완료 및 검증','']
     state=load(RUN/'status.json'); meta=load(RUN/'metadata.json')
     elapsed=(datetime.fromisoformat(state['completed'])-datetime.fromisoformat(state['started'])).total_seconds()
     lines += [f"실험은 {state['started']}에 시작하여 {state['completed']}에 학습·평가를 모두 완료했습니다. 전체 경과 시간은 {elapsed/60:.1f}분, 기록된 순수 학습 단계 합계는 {sum(timings.values())/60:.1f}분입니다.",'',
@@ -103,10 +104,11 @@ def main():
               '## 학습 이력과 비용','', '| Network | Iterations | Training (s) | Final recorded loss |','|---|---:|---:|---:|']
     for name in NAMES: lines.append(f'| {name} | {len(history[name]):,} | {timings[name]:.2f} | {history[name][-1]:.6g} |')
     lines += ['', '![실제 학습 loss](figures/training_curves.png)','',
+              '색은 보정 방식과 기본모델에 공통으로 대응합니다. 흐린 선은 저장된 loss, 진한 선은 250회 이동평균입니다.','',
               '미니배치와 collocation 점이 달라지므로 loss는 단조 감소하지 않습니다. 마지막 iteration 값 하나를 최적 모델 선정 기준이나 FEM 오차의 대용 지표로 사용하지 않습니다. 이번 실행에는 validation 기반 best checkpoint 선택이 없으며 stage 마지막 가중치를 평가했습니다.','',
-              '## 실제 물리장과 차이 그림','', '원본 평가 스크립트가 각 그룹 첫 사례에 대해 생성한 그림입니다. 논문에서 복사한 figure가 아닙니다. 전체 사례의 평가는 CSV에 있습니다.','']
+              '## 실제 물리장과 차이 그림','', '저장된 가중치와 원래 계수 추정 점으로 각 그룹 첫 사례를 다시 계산하고, 기존 CSV와 수치가 일치하는지 확인한 뒤 공통 색상으로 그렸습니다. 생성 코드는 `scripts/restyle_baseline_figures.py`이며, 원래 결과 파일은 보존했습니다. 물리장은 FEM의 범위, 차이는 0 중심의 공통 대칭 범위를 사용하며 백분위수 절단은 하지 않습니다. 전체 사례의 평가는 CSV에 있습니다.','']
     for group in ['ID','OOD15']:
-        lines += [f'### {group}', '', f'![{group} thermal fields](../results/gpu_10x/fields_{group}_thermal.png)','',f'![{group} mechanical fields](../results/gpu_10x/fields_{group}_mech.png)','',f'![{group} thermal differences](../results/gpu_10x/error_{group}_thermal.png)','',f'![{group} mechanical differences](../results/gpu_10x/error_{group}_mech.png)','']
+        lines += [f'### {group}', '', f'![{group} thermal fields](figures/baseline_fields_{group}_thermal.png)','',f'![{group} mechanical fields](figures/baseline_fields_{group}_mech.png)','',f'![{group} thermal differences](figures/baseline_error_{group}_thermal.png)','',f'![{group} mechanical differences](figures/baseline_error_{group}_mech.png)','']
     lines += ['## 해석 범위','', '본 결과는 단일 seed, ID/OOD15 각 8사례, 고정 rank 4 및 level 0 설정에 한정됩니다. 여러 seed에 대한 평균 성능, 형상 OOD 일반화, rank·loss 가중치 최적화, 원 논문 전 사례의 재현 성공을 입증하는 결과는 아닙니다. 다음 실험은 악화된 지표의 사례별 분포와 열/역학 residual 균형을 먼저 확인하고, seed 반복과 rank·sampling 민감도 분석으로 진행하는 것이 적합합니다.','']
     (ROOT/'docs/RESULTS_KO.md').write_text('\n'.join(lines),encoding='utf-8')
     print('Generated two figures and docs/RESULTS_KO.md from actual results.')

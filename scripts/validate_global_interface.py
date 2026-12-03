@@ -26,6 +26,14 @@ def validate(run):
     cfg=json.loads((run/'config.json').read_text()); ev=run/'evaluation'
     meta=json.loads((ev/'metadata.json').read_text()); assert meta['status']=='completed'
     ecfg=json.loads((ev/'evaluation_config.json').read_text())
+    assert meta['config']==ecfg
+    provenance=json.loads((ev/'provenance.json').read_text())
+    for key,file in [('evaluator_sha256',ROOT/'experiments/global_interface/evaluate.py'),
+                     ('model_sha256',ROOT/'experiments/global_interface/model.py'),
+                     ('interpolation_sha256',ROOT/'scripts/check_extension.py')]:
+        assert hashlib.sha256(file.read_bytes()).hexdigest()==provenance[key],str(file)
+    for name,sha in provenance['numerical_sources'].items():
+        assert hashlib.sha256((ROOT/'src'/name).read_bytes()).hexdigest()==sha,name
     models=[('low',7),('high',7),('proposed',7)]+[(m,s) for m in cfg['variants'] for s in cfg['seeds']]
     assert ecfg['seeds']==cfg['seeds'] and ecfg['variants']==cfg['variants']
     cases={c['id']:c for c in ecfg['cases']}; assert len(cases)==27+2*cfg['heldout_cases']
@@ -120,6 +128,15 @@ def validate(run):
                 if r['model']!='conditioned' or float(r['E_ratio'])==5: assert v<1e-8
         for m,sha in im['weight_sha256'].items():
             assert hashlib.sha256((run/f'{m}_seed7/thermal_best.pt').read_bytes()).hexdigest()==sha
+    if (run/'recovery.json').exists():
+        recovery=json.loads((run/'recovery.json').read_text())
+        assert recovery['replayed_steps']==recovery['failed_progress_step']-recovery['resume_step']
+        verification=recovery['replay_verification']
+        assert verification['loss_before']==verification['loss_after']==recovery['failed_attempt_status']['loss']
+        assert verification['exact_float_match'] and recovery['objective_ast_unchanged']
+        resumed=json.loads((run/'resumed_implementation_sha256.json').read_text())
+        for name,sha in resumed.items():
+            assert hashlib.sha256((ROOT/'experiments/global_interface'/name).read_bytes()).hexdigest()==sha,name
     package=run/'packaged_evidence_sha256.json'
     if package.exists():
         for relative,sha in json.loads(package.read_text()).items():

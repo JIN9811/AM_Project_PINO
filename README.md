@@ -1,15 +1,55 @@
 # AM Project · Mixed Thermoelastic PINO
 
-**계면 불연속을 갖는 열탄성 문제를 FNO 기반 mixed PINO와 학습된 계면 기저로 해석합니다.**
+**계면 불연속을 갖는 열탄성 문제를 FNO 기반 mixed PINO와 학습된 전역·계면 기저로 해석합니다.**
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.11-EE4C2C?logo=pytorch&logoColor=white)
 ![GPU](https://img.shields.io/badge/Training-RTX%203090-76B900)
 ![Checks](https://github.com/JIN9811/AM_Project_PINO/actions/workflows/verify.yml/badge.svg)
 
-기존 PINN 재현 프로젝트에서 출발한 별도 실험입니다. 원 논문의 수치를 그대로 재현했다는 주장이 아니라, **공급된 R3 코드의 구조를 유지하고 학습량을 10배 늘린 실제 GPU 실험**을 기록합니다. FEM은 이 프로젝트에 구현된 SciPy 기반 독립 P1 해석기이며, 학습 목표값으로 사용하지 않고 평가에만 사용합니다.
+기존 PINN 재현 프로젝트에서 출발한 별도 실험으로, 사용자가 제공한 R3 구현을 기준으로 기본 모델 학습과 추가 보정 구조를 검증합니다. FEM은 독립 SciPy P1 해석기이며 평가에 사용합니다. 코드·자료의 출처와 원 논문과의 관계는 [출처 문서](docs/PROVENANCE.md)에 명시했습니다.
 
-## 이번 실험
+## 추가 실험 · 전역·계면 보정
+
+**첫 개선안은 계면에만 적용하던 보정을 영역 전체로 넓히는 것입니다.** 기존 모델은 두 재료가 만나는 경계 주변을 주로 수정했습니다. 더 많은 공간 성분을 쓰는 기본모델(High, 12모드)을 공통으로 사용하고, 경계에서 떨어진 곳의 온도·변위 오차도 수정하도록 확장했습니다.
+
+A는 계면 보정만 적용한 비교 기준, B는 전체 영역 보정을 추가한 모델, C는 형상과 물성에 맞게 보정 모양도 바꾸는 모델입니다.
+
+**온도·변위 오차는 줄었지만, 계면 열유속·응력 오차는 커졌습니다.** 새 제안을 실제로 학습한 뒤 기존 Proposed와 동일한 FEM·평가점에서 다시 비교했습니다.
+
+| 구성 | A | B | C |
+|---|---|---|---|
+| 공통 기본모델 | 고정된 High | 고정된 High | 고정된 High |
+| 보정 구조 | 계면 보정함수 4개 | 계면 4개 + 전체 영역 4개 | B와 같은 개수, 형상·물성 맞춤 |
+
+보정 seed **7·17·27**, 각 모델·seed마다 열 3,000회 + 역학 3,000회로 **54,000개 학습 기록**을 저장했습니다. 기본 High는 공통이므로 전체 모델을 세 번 독립 재학습한 결과로 해석하지 않습니다. 검증 잔차로 체크포인트를 선택했으며 FEM 정답은 학습·선택에 사용하지 않았습니다.
+
+아래는 새 시험 입력 **학습 범위 안(ID) 12개 + 범위 밖 물성(OOD15) 12개**의 결과입니다. OOD15는 물성비를 학습 상한 10보다 큰 15로 바꾼 경우입니다. C의 ±는 세 학습 초기값(seed)에서 얻은 사례 평균의 표준편차입니다. 전체 평가에는 기존·확장 사례도 포함되어 **51개 입력, 612개 사례·모델·seed 조합**이 있습니다.
+
+| 지표 | 범위 안: 기존 (%) | 범위 안: 맞춤 보정 C (%) | 범위 밖: 기존 (%) | 범위 밖: 맞춤 보정 C (%) |
+|---|---:|---:|---:|---:|
+| 온도 | 0.90 | 0.48 ± 0.05 | 3.54 | 1.66 ± 0.23 |
+| 열유속 | 4.23 | 4.42 ± 0.12 | 8.91 | 12.82 ± 0.33 |
+| 변위 | 4.81 | 1.67 ± 0.08 | 15.15 | 6.15 ± 1.17 |
+| 응력 | 2.90 | 3.47 ± 0.01 | 7.62 | 10.23 ± 0.28 |
+| 계면 열유속 | 6.20 | 8.89 ± 0.08 | 13.74 | 24.43 ± 0.10 |
+| 계면 응력 | 4.73 | 8.43 ± 0.07 | 13.16 | 24.09 ± 0.56 |
+
+추가 보정 전 High와 비교하면 변위 오차는 ID 2.58% → 1.67%, OOD15 8.43% → 6.15%입니다. 같은 반복 횟수로 비교했으며, 모델 크기·시간까지 같은 실험은 아닙니다.
+
+**결과의 해석.** A에서 B로 전체 영역 보정을 추가했을 때 변위 오차는 학습 범위 안에서 **31.3%**, 범위 밖에서 **23.0%** 줄었습니다. 경계에서 떨어진 곳까지 수정하는 방향이 변위 예측에 도움이 될 수 있음을 보여줍니다. 다만 보정함수 수도 늘었으므로 두 효과를 분리해 입증한 결과는 아닙니다.
+
+C가 B에 더한 평균 변위 개선은 각각 **1.5%, 2.4%**로 작고, 범위 밖에서는 초기값에 따른 변동이 더 컸습니다. 이번 결과는 형상·물성 맞춤을 더 복잡하게 만드는 것보다, **전체 영역 보정의 이점을 유지하면서 계면 열유속·응력을 개선하는 것**이 다음 과제임을 시사합니다. 물리식의 어긋남(loss)을 줄이는 목표와 FEM 장 오차가 서로 다르다는 점이 가능한 설명이며, 원인을 분리하는 추가 실험이 필요합니다.
+
+그림에서는 기존 계면 보정=회색, 기본모델=파랑, A=초록, B=주황, C=보라를 공통으로 사용합니다. 물리장에는 같은 연속 색상표를, FEM과의 차이에는 파랑(음수)–흰색(0)–빨강(양수)을 사용합니다.
+
+![New holdout comparison](results/global_interface/figures/accuracy_new_OOD15.png)
+
+[한국어 비교 보고서](docs/GLOBAL_INTERFACE_KO.md) · [실행 결과가 포함된 Jupyter 노트북](notebooks/Global_Interface_PINO.ipynb) · [전체 원자료](results/global_interface/evaluation/per_case.csv)
+
+보고서에는 A·B·C 전체 결과, 8개 출력장, 공통 색 범위의 차이 그림, 학습 과정, 실제 좌표 대입값과 개선·악화 원인에 대한 해석 범위를 포함했습니다. 기존 원본 코드와 이전 결과는 보존했습니다.
+
+## 기준 실험 · R3 학습량 확대
 
 | 항목 | 값 |
 |---|---|
@@ -50,6 +90,18 @@ python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ```
 
+**추가 실험 확인 및 재현**
+
+```bash
+python scripts/validate_global_interface.py
+python -m pip install -r requirements-notebook.txt
+jupyter lab notebooks/Global_Interface_PINO.ipynb
+
+# 새 폴더에 보정기를 재학습하고 FEM 비교
+python experiments/global_interface/run.py --output runs/my_global_interface
+python experiments/global_interface/evaluate.py --run runs/my_global_interface --output runs/my_global_interface/evaluation
+```
+
 **배포 결과 검증** — 재학습 없이, 표준 라이브러리만으로 확인합니다.
 
 ```bash
@@ -72,7 +124,7 @@ python scripts/run_experiment.py --output runs/gpu_10x
 
 명령만 확인하려면 `--dry-run`을 추가합니다. 수치 결과는 하드웨어·PyTorch 버전·난수 생성 장치에 따라 달라질 수 있습니다. 자세한 절차는 [재현 가이드](docs/REPRODUCING.md)를 참고하세요.
 
-## 실행 흐름
+## 기준 실험 실행 흐름
 
 ```mermaid
 flowchart LR
@@ -88,7 +140,11 @@ flowchart LR
 
 ```text
 src/                       원본 R3 수치해석·학습 코드 11개
-configs/gpu_10x.json        이번 실험의 공통 설정
+configs/gpu_10x.json        기준 실험의 공통 설정
+configs/global_interface.json  추가 보정 실험 설정
+experiments/global_interface/  모델·학습·평가·보고서 생성
+results/global_interface/     새 가중치·중간 checkpoint·원자료·그림
+notebooks/                    실행 결과가 포함된 재현 노트북
 scripts/                   실행·검증·결과 그림 생성
 results/gpu_10x/           최종 모델 6개, loss, CSV, FEM 비교 그림
 results/baseline_cpu/      이전 3,000/1,000회 CPU 기준 결과
@@ -101,10 +157,12 @@ monitor/                   로컬 진행률·loss 대시보드
 
 ## 읽을거리
 
+- [전역·계면 보정 비교 보고서](docs/GLOBAL_INTERFACE_KO.md)
+- [Jupyter 재현 노트북](notebooks/Global_Interface_PINO.ipynb)
 - [해석 방법과 지표 정의](docs/METHODS_KO.md)
 - [최종 결과와 이전 학습량 비교](docs/RESULTS_KO.md)
 - [실제 값 대입 및 새 위치·물성 검증](docs/EXTENSION_CHECK_KO.md)
 - [환경·재현·검증 절차](docs/REPRODUCING.md)
 - [코드·데이터 출처](docs/PROVENANCE.md)
 
-단일 seed·각 그룹 8사례의 결과입니다. 학습량뿐 아니라 CPU→CUDA 및 실행 환경이 바뀌었으므로, 이전 결과와의 차이를 학습량 하나의 인과 효과로 해석하지 않습니다. 독립 FEM도 유한한 격자 해상도를 가지며 수학적 참해와 동일하지 않습니다.
+기준 R3 실험은 단일 seed·각 그룹 8사례이며, 추가 보정 실험은 공통 High에 대한 보정 seed 3개·총 51개 입력입니다. 학습량뿐 아니라 CPU→CUDA 및 실행 환경이 바뀌었으므로, 이전 결과와의 차이를 학습량 하나의 인과 효과로 해석하지 않습니다. 독립 FEM도 유한한 격자 해상도를 가지며 수학적 참해와 동일하지 않습니다.

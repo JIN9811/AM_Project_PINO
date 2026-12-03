@@ -1,0 +1,21 @@
+{
+  "status": "completed",
+  "scope": "exploratory development cases only; new holdout untouched",
+  "training_performed": false,
+  "seed": 7,
+  "models": [
+    "reuse_local",
+    "fused_base"
+  ],
+  "weight_sha256": {
+    "thermal_global": "fef13b9bc02bc90ba259050a823d49c86bead886096d8d870d18e51d7d706a74",
+    "mech_global": "b562d6a8bdaa72c8cd62ee835aa00a09cf1c243faadbe52a8ec0c19947a6369d",
+    "thermal_low": "fef3da8fc069214e07f19a681f573920e270930e1eb24222979dfa0a430b20b9",
+    "thermal_high": "7b9cc1244a7f799991bcbac1389d44d608986a9df909e4fd777b427e5b51f85c",
+    "thermal_basis": "10e126f8eec3f9e87400b18cb9af0ac1b9ab828f3b541f17e49b48b0fa59581a",
+    "mech_low": "1f1fcb69be9609bcc482675f9e57e342529349189428b70e2be50f584e066f3f",
+    "mech_high": "9990fe63ba9ddeef6f5e27f83d5c85a189dca10634dcc7a59a2cf86ce2311e19",
+    "mech_basis": "c7a228c4b240264d895583c08b458862add679960cead46382aff4637c99eca7"
+  },
+  "note": "Reuses original 10,000-step Low-trained local bases and new 3,000-step High-trained global bases. Not an equal-training-budget ablation."
+}

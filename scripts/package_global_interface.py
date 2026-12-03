@@ -31,6 +31,9 @@ def main():
     for name in ['config.json', 'training_metadata.json', 'training_manifest.json',
                  'implementation_sha256.json', 'execution_revision.json', 'status.json']:
         files.append((run/name, Path(name)))
+    for name in ['recovery.json','resumed_implementation_sha256.json']:
+        if (run/name).exists():
+            files.append((run/name,Path(name)))
     for variant in cfg['variants']:
         for seed in cfg['seeds']:
             folder = Path(f'{variant}_seed{seed}')
