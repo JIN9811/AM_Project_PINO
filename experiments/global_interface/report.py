@@ -8,7 +8,6 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.colors import TwoSlopeNorm
 
 ROOT=Path(__file__).resolve().parents[2]
 MODELS=['proposed','high','high_local','global_local','conditioned']
@@ -37,7 +36,7 @@ def main():
     cfg=json.loads((run/'config.json').read_text()); rows=read_csv(ev/'summary_by_seed.csv'); raw=read_csv(ev/'per_case.csv')
     figs=run/'figures'; figs.mkdir(exist_ok=True)
     plt.rcParams.update({'font.size':10,'axes.spines.top':False,'axes.spines.right':False,'savefig.dpi':170})
-    for group in ['legacy_ID','legacy_OOD15','new_ID','new_OOD15']:
+    for group in ['legacy_ID','legacy_OOD15','new_ID','new_OOD15','extension']:
         fig,axes=plt.subplots(2,3,figsize=(12,6.8)); fig.subplots_adjust(top=.78,hspace=.48,bottom=.10,wspace=.3)
         for ax,key,title in zip(axes.flat,KEYS,TITLES):
             means,errs=zip(*[stats(rows,group,m,key) for m in MODELS])
@@ -88,11 +87,31 @@ def main():
             fig.colorbar(im,ax=axes[:,j],location='bottom',shrink=.8,label='Prediction - FEM')
         fig.suptitle(f'{cid}: signed differences; shared symmetric limits, no percentile clipping',fontsize=11)
         fig.savefig(figs/f'errors_{block}.png'); plt.close(fig)
+    comparisons=[]
+    for group in ['new_ID','new_OOD15']:
+        before=[stats(rows,group,'proposed',k)[0] for k in KEYS]
+        after=[stats(rows,group,'conditioned',k)[0] for k in KEYS]
+        improved=sum(n<o for n,o in zip(after,before))
+        comparisons.append(f'{group}에서 C는 사전에 정한 여섯 평균 지표 중 {improved}개를 개선했습니다. '
+            f'전역 변위 오차는 {before[2]:.3f}% → {after[2]:.3f}%, '
+            f'계면 열유속은 {before[4]:.3f}% → {after[4]:.3f}%, '
+            f'계면 응력은 {before[5]:.3f}% → {after[5]:.3f}%입니다.')
     lines=['# High 기반 전역·계면 보정 실험','',
+      '## 주요 결과','',*sum(([t,''] for t in comparisons),[]),
+      '아래 비교는 새 24개 시험 입력에서 기존 Proposed와 새 모델을 같은 FEM 기준으로 평가한 결과입니다. 이 요약의 개선 개수는 통계적 유의성 판정이 아니며, 각 지표의 크기와 seed 편차를 함께 봐야 합니다. A·B 결과와 모든 악화 항목도 본문 표에 포함했습니다.','',
       '## 실험 목적과 비교 조건','',
       '기존 Proposed의 국소 보정은 계면에서 떨어진 영역의 오차를 수정할 수 없습니다. 이번 실험은 저장된 High 기본 모델을 고정하고, 계면 보정(A), 전역 보정 추가(B), 형상·물성 조건화(C)를 실제로 학습하여 비교합니다. 원본 코드와 이전 가중치는 그대로 보존했습니다.','',
       r'$$\widehat{\mathbf y}(\mathbf a,\mathbf x)=\mathbf y_{\mathrm{High}}(\mathbf a,\mathbf x)+\sum_j c_j^g\boldsymbol\psi_j^g(\mathbf a,\mathbf x)+w(d)\sum_j c_j^\ell\boldsymbol\psi_j^\ell(\mathbf a,\mathbf x).$$','',
       'A는 전역 합이 없습니다. B는 학습 기저가 공간 좌표만 입력받고, C는 중심·반지름·로그 물성비를 추가 입력받습니다. 국소 항은 계면 양쪽의 온도·변위와 법선 열유속·표면력을 연속으로 유지합니다. 전역 항은 매끄럽고 외부 경계조건을 만족하도록 마스킹됩니다. 각 입력의 계수는 정규화된 QR 최소제곱으로 다시 계산합니다.','',
+      '```mermaid','flowchart LR',
+      '    A[Geometry and material ratios] --> H[Frozen High operator]',
+      '    A --> L[Local interface basis]',
+      '    A --> G[Global basis: B and C]',
+      '    H --> Q[Physics residual: online QR coefficients]',
+      '    L --> Q','    G --> Q',
+      '    Q --> Y[Eight mixed output fields]',
+      '    Y --> E[Independent FEM evaluation]',
+      '    F[Fine FEM: evaluation only] --> E','```','',
       '| 항목 | 설정 |','|---|---|',
       '| 공통 기본 모델 | 기존 seed 7 High, modes 12, 30,000 steps/physics |',
       '| A 기저 차원 | 열·역학 각각 local 4 |',
@@ -169,6 +188,29 @@ def main():
        'python experiments/global_interface/evaluate.py --run runs/my_global_interface --output runs/my_global_interface/evaluation',
        'python scripts/validate_global_interface.py','```','',
        '마지막 명령은 게시된 results/global_interface의 결과 무결성을 검사합니다. 새 학습 결과를 검사하려면 해당 폴더를 위치 인수로 전달합니다. 체크포인트의 선택 step, 전체 loss, 물리 검증값과 모든 테스트 지표를 보존했습니다.','']
+    lines += ['[실행 가능한 Jupyter 노트북](../notebooks/Global_Interface_PINO.ipynb)은 저장된 결과의 검증·비교와 새 입력에서 FEM을 다시 푸는 예제를 포함합니다. 선택적 전체 재학습 셀은 기본적으로 비활성화되어 있습니다.','']
+    probe=run/'exploratory_fusion/summary_by_seed.csv'
+    if probe.exists():
+        lines += ['## 부록: 기존 계면 기저의 재사용 탐색','',
+          'A·B의 첫 결과에서 확인된 전역/계면 정확도 차이를 조사하기 위해, 추가 학습 없이 기존 10,000-step local 기저와 B/seed7의 global 기저를 조합했습니다. reuse_local은 High 전체 장을, fused_base는 High의 T·u와 Low의 q·stress를 초기 장으로 사용합니다. 이후 열·역학 QR 계수를 함께 다시 계산합니다.','',
+          '**기존 개발 사례 16개만 사용한 탐색입니다.** 본 A·B·C의 동일 추가 학습량 비교와 구분하며, 새 24개 홀드아웃에 대한 검증 결과가 아닙니다. 기존 모델과의 비교에서 전역 변위 개선이 계면 정확도 개선으로 이어지지 않았습니다.','',
+          '| Group | Composition | T (%) | q (%) | u (%) | stress (%) | Interface q (%) | Interface stress (%) |',
+          '|---|---|---:|---:|---:|---:|---:|---:|']
+        for r in read_csv(probe):
+            lines.append('| '+r['group']+' | '+r['model']+' | '+' | '.join(f'{float(r[k+"_mean"])*100:.3f}' for k in KEYS)+' |')
+        lines += ['','[탐색 원자료](../results/global_interface/exploratory_fusion/per_case.csv) · [실행 코드](../experiments/global_interface/fusion_probe.py)','']
+    inv=run/'invariance_probe/thermal_invariance.csv'
+    if inv.exists():
+        ir=read_csv(inv)
+        lines += ['## 부록: 열장의 탄성계수 독립성','',
+          '단방향 열탄성 문제에서 열전도도와 형상이 같으면 탄성계수 E를 바꾸어도 열장은 같아야 합니다. 중심 (0.5,0.5), 반지름 0.15, 열전도도비 5에서 E비만 1, 5, 10, 20으로 바꾸고 같은 계수 추정 점과 51×51 측정 격자를 사용했습니다. 아래는 FEM 오차가 아니라 동일 모델의 E비 5 예측 대비 변화량입니다.','',
+          '| Model | Maximum T change (%) | Maximum q change (%) | Maximum absolute T difference |',
+          '|---|---:|---:|---:|']
+        for m in ['high_local','global_local','conditioned']:
+            rr=[r for r in ir if r['model']==m]
+            lines.append('| '+m+' | '+' | '.join(f'{max(float(r[k]) for r in rr):.6f}' for k in ['T_change_percent','q_change_percent','max_T_difference'])+' |')
+        lines += ['','C는 열 기저에도 E를 입력하므로 이 독립성을 구조적으로 보장하지 않습니다. 관측된 작은 변동을 주요 FEM 오차의 원인으로 단정할 수는 없지만, 후속 설계에서는 열 기저의 조건 입력에서 E를 제외해 이 성질을 정확히 보장할 수 있습니다. 이 진단 역시 seed 7에 한정됩니다.','',
+          '[민감도 원자료](../results/global_interface/invariance_probe/thermal_invariance.csv) · [재실행 코드](../experiments/global_interface/invariance_probe.py)','']
     (docs/'GLOBAL_INTERFACE_KO.md').write_text('\n'.join(lines),encoding='utf-8')
     print('Generated report and figures:',docs/'GLOBAL_INTERFACE_KO.md')
 

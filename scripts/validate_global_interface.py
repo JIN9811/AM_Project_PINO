@@ -53,6 +53,9 @@ def validate(run):
             assert math.isclose(float(r[key+'_mean']),statistics.mean(vals),abs_tol=1e-12,rel_tol=1e-10)
             assert math.isclose(float(r[key+'_std_cases']),statistics.stdev(vals) if len(vals)>1 else 0.,abs_tol=1e-12,rel_tol=1e-10)
     across=read_csv(ev/'summary_across_seeds.csv')
+    across_expected={(r['group'],r['model']) for r in summary}
+    assert len(across)==len(across_expected)
+    assert {(r['group'],r['model']) for r in across}==across_expected
     for r in across:
         sub=[x for x in summary if (x['group'],x['model'])==(r['group'],r['model'])]
         assert len(sub)==int(r['n_correction_seeds'])
@@ -90,6 +93,39 @@ def validate(run):
     for r in refs:
         for k,v in r.items():
             if k not in ['case','group']: assert math.isfinite(float(v))
+    probe=run/'exploratory_fusion'
+    if probe.exists():
+        rr=read_csv(probe/'per_case.csv'); ss=read_csv(probe/'summary_by_seed.csv')
+        mm=json.loads((probe/'metadata.json').read_text())
+        assert mm['status']=='completed' and mm['training_performed'] is False
+        assert len(rr)==32 and len(ss)==4
+        assert len({(r['case'],r['model']) for r in rr})==32
+        for name,sha in mm['weight_sha256'].items():
+            file=run/'global_local_seed7'/f'{name.split("_")[0]}_best.pt' if name.endswith('_global') else ROOT/'results/gpu_10x'/f'{name}.pt'
+            assert hashlib.sha256(file.read_bytes()).hexdigest()==sha
+        for r in ss:
+            sub=[x for x in rr if x['group']==r['group'] and x['model']==r['model']]
+            assert len(sub)==int(r['n'])==8
+            for key,value in r.items():
+                if key.endswith('_mean'):
+                    assert math.isclose(float(value),statistics.mean(float(x[key[:-5]]) for x in sub),rel_tol=1e-10,abs_tol=1e-12)
+    inv=run/'invariance_probe'
+    if inv.exists():
+        rr=read_csv(inv/'thermal_invariance.csv'); im=json.loads((inv/'metadata.json').read_text())
+        assert len(rr)==12
+        assert {(r['model'],float(r['E_ratio'])) for r in rr}=={(m,e) for m in cfg['variants'] for e in [1,5,10,20]}
+        for r in rr:
+            for k in ['T_change_percent','q_change_percent','max_T_difference','max_q_difference']:
+                v=float(r[k]); assert math.isfinite(v) and v>=0
+                if r['model']!='conditioned' or float(r['E_ratio'])==5: assert v<1e-8
+        for m,sha in im['weight_sha256'].items():
+            assert hashlib.sha256((run/f'{m}_seed7/thermal_best.pt').read_bytes()).hexdigest()==sha
+    package=run/'packaged_evidence_sha256.json'
+    if package.exists():
+        for relative,sha in json.loads(package.read_text()).items():
+            file=(run/relative).resolve()
+            assert file.is_relative_to(run.resolve()),relative
+            assert hashlib.sha256(file.read_bytes()).hexdigest()==sha,relative
     print(f'PASS: {loss_count:,} losses; {len(rows)} evaluations; {len(summary)} seed summaries; {len(points):,} point values; {len(refs)} FEM convergence checks.')
 
 

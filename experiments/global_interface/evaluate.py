@@ -189,7 +189,7 @@ def main():
         reference='independent SciPy P1 FEM; no FEM labels used for training or checkpoint selection',
         aggregation='per seed: arithmetic mean over cases; report then averages those means over correction seeds',
         seed_scope='correction initialization and sampling only; all bases are the same original seed-7 weights'))
-    save_json(out/'status.json',dict(status='completed',percent=100))
+    save_json(out/'status.json',dict(status='completed',percent=100,completed_cases=len(cases),total_cases=len(cases)))
     print('Evaluation complete:',len(rows),'case-model-seed rows;',len(pts),'point-field values',flush=True)
 
 
