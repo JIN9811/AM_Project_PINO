@@ -61,6 +61,34 @@ class RitzTests(unittest.TestCase):
                     _,jvp=torch.func.jvp(lambda z:vr.trial_basis(self.a,z,axis,3,2,**kwargs)[0],(xy,),(direction,))
                     torch.testing.assert_close(jvp,g[...,d],rtol=1e-8,atol=1e-9)
 
+    def test_center_harmonic_cartesian_limit(self):
+        center=self.a[:,:2][:,None,:]
+        xy=torch.cat((center,center+torch.tensor([[[1e-12,-1e-12]]])),dim=1)
+        for axis in [0,1]:
+            kwargs=dict(global_family='legendre',harmonic_modes=3)
+            v,g=vr.trial_basis(self.a,xy,axis,3,2,**kwargs)
+            mask=4*self.a[0,axis]*(1-self.a[0,axis]); expected=mask/self.a[0,2]
+            self.assertAlmostEqual(g[0,0,-6,0].item(),expected.item(),places=10)
+            self.assertAlmostEqual(g[0,0,-3,1].item(),expected.item(),places=10)
+            self.assertLess(v[0,0,-6:].abs().max().item(),1e-14)
+            for d in [0,1]:
+                direction=torch.zeros_like(xy); direction[...,d]=1.
+                _,jvp=torch.func.jvp(lambda z:vr.trial_basis(self.a,z,axis,3,2,**kwargs)[0],(xy,),(direction,))
+                self.assertTrue(torch.isfinite(jvp).all())
+                torch.testing.assert_close(jvp,g[...,d],rtol=1e-8,atol=1e-9)
+
+    def test_center_constitutive_recovery(self):
+        cfg=dict(global_modes=3,angular_modes=2,global_family='legendre',harmonic_modes=3)
+        Q=vr.RitzPredictor(vr.AnalyticPrior(self.a),cfg); center=self.a[:,:2][:,None,:]
+        n=vr.trial_basis(self.a,center,0,3,2,harmonic_modes=3)[0].shape[-1]
+        Q.cT=torch.zeros(n,dtype=torch.float64); Q.cu=torch.zeros(2*n,dtype=torch.float64)
+        Q.cT[-6]=1.; Q.cu[n-6]=1.
+        Y=Q.all(center); step=torch.tensor([[[1e-6,0.]]],dtype=torch.float64)
+        grad=(Q.all(center+step)-Q.all(center-step))/(2e-6)
+        self.assertAlmostEqual(Y[0,0,1].item(),(-self.a[0,3]*grad[0,0,0]).item(),places=6)
+        lam,mu=vr.mx.lame(self.a[0,4]); beta=vr.mx.thermal_modulus(self.a[0,4])
+        self.assertAlmostEqual(Y[0,0,5].item(),((lam+2*mu)*grad[0,0,3]-beta*Y[0,0,0]).item(),places=6)
+
     def test_enriched_polynomial_gradients(self):
         self.assertIn('harmonic_modes',__import__('inspect').signature(vr.trial_basis).parameters)
         xy=torch.tensor([[[.59,.56],[.57,.56],[.35,.21],[.9,.8]]],dtype=torch.float64)

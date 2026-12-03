@@ -15,6 +15,32 @@ def read_csv(p):
     with p.open(encoding='utf-8-sig',newline='') as f: return list(csv.DictReader(f))
 
 
+def verify_center_correction(run):
+    directory=run/'center_correction'
+    if not directory.exists(): return None
+    m=json.loads((directory/'manifest.json').read_text())
+    original=(directory/'solver_before.py').read_bytes()
+    assert hashlib.sha256(original).hexdigest()==m['before_solver_sha256']
+    assert hashlib.sha256((directory/'source_edits.json').read_bytes()).hexdigest()==m['edits_sha256']
+    edits=json.loads((directory/'source_edits.json').read_text()); rebuilt=original.decode()
+    for edit in reversed(edits):
+        assert rebuilt[edit['start']:edit['end']]==edit['before']
+        rebuilt=rebuilt[:edit['start']]+edit['after']+rebuilt[edit['end']:]
+    source=ROOT/'experiments/variational_ritz/solver.py'
+    assert source.read_text()==rebuilt and hashlib.sha256(source.read_bytes()).hexdigest()==m['current_solver_sha256']
+    driver=ROOT/'experiments/variational_ritz/audit_center_correction.py'
+    assert hashlib.sha256(driver.read_bytes()).hexdigest()==m['driver_sha256']
+    assert hashlib.sha256((directory/'evaluation_sites.csv').read_bytes()).hexdigest()==m['sites_sha256']
+    rows=read_csv(directory/'evaluation_sites.csv'); cases={r['case'] for r in rows}
+    assert len(cases)==m['cases']==51 and m['threshold_radius_ratio']==1e-8
+    assert all(float(r['min_radius_ratio'])>1e-8 for r in rows)
+    for case in cases:
+        assert {'FEM','fit','residual','quadrature','direct'} <= {r['sites'] for r in rows if r['case']==case}
+    for a,b in zip(m['center_q_stress'],m['finite_difference_q_stress']):
+        assert math.isclose(a,b,rel_tol=1e-6,abs_tol=1e-6)
+    return m
+
+
 def verify_trace_refresh(run):
     audit=run/'diagnostic_refresh'; path=audit/'manifest.json'
     if not path.exists(): return {}
@@ -26,8 +52,10 @@ def verify_trace_refresh(run):
     source='experiments/variational_ritz/solver.py'
     expected=oldcode.decode().replace('    az=z.abs()\n',
         '    # A requested trace is a smooth one-sided extension, including for autograd.\n    az=z.abs() if phase is None else z*sign\n')
-    assert (ROOT/source).read_text()==expected
-    assert hashlib.sha256((ROOT/source).read_bytes()).hexdigest()==m['current_solver_sha256']
+    center=verify_center_correction(run)
+    predecessor=run/'center_correction/solver_before.py' if center else ROOT/source
+    assert predecessor.read_text()==expected
+    assert hashlib.sha256(predecessor.read_bytes()).hexdigest()==m['current_solver_sha256']
     driver=ROOT/'experiments/variational_ritz/refresh_interface_diagnostics.py'
     assert hashlib.sha256(driver.read_bytes()).hexdigest()==m['refresh_driver_sha256']
     for f,sha in m['original_sha256'].items(): assert hashlib.sha256((original/f).read_bytes()).hexdigest()==sha
@@ -46,10 +74,10 @@ def verify_trace_refresh(run):
                 assert float(old[column])==updates[key]['before'][column]
                 assert float(new[column])==updates[key]['after'][column]
             else: assert new[column]==old[column],(key,column)
-    return {source:m['current_solver_sha256']}
+    return {source:center['current_solver_sha256'] if center else m['current_solver_sha256']}
 
 
-def validate_sensitivity(directory):
+def validate_sensitivity(directory,previous_solver_sha256=None):
     """Check the prespecified legacy-case ablation and its execution sources."""
     settings=json.loads((directory/'settings.json').read_text())
     expected_settings={'main','quadrature_refined','larger_trial_space','without_interface_enrichment'}
@@ -57,7 +85,8 @@ def validate_sensitivity(directory):
     assert settings['main']==json.loads((ROOT/'configs/variational_ritz.json').read_text())
     provenance=json.loads((directory/'provenance.json').read_text())
     for name,key in [('solver.py','solver_sha256'),('sensitivity.py','driver_sha256')]:
-        assert hashlib.sha256((ROOT/'experiments/variational_ritz'/name).read_bytes()).hexdigest()==provenance[key],name
+        actual=hashlib.sha256((ROOT/'experiments/variational_ritz'/name).read_bytes()).hexdigest()
+        assert provenance[key]==actual or (name=='solver.py' and provenance[key]==previous_solver_sha256),name
     rows=read_csv(directory/'sensitivity.csv')
     expected={(c,s) for c in ['ID_000','OOD15_000'] for s in expected_settings}
     assert len(rows)==8 and {(r['case'],r['setting']) for r in rows}==expected
@@ -124,7 +153,9 @@ def validate(run):
     for r in refs:
         for key,val in r.items():
             if key not in ['case','group']: assert math.isfinite(float(val))
-    if (run/'sensitivity').exists(): validate_sensitivity(run/'sensitivity')
+    center=run/'center_correction/manifest.json'
+    previous=json.loads(center.read_text())['before_solver_sha256'] if center.exists() else None
+    if (run/'sensitivity').exists(): validate_sensitivity(run/'sensitivity',previous)
     package=run/'packaged_evidence_sha256.json'
     if package.exists():
         for file,sha in json.loads(package.read_text()).items():

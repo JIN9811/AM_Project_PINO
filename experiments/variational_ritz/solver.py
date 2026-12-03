@@ -80,7 +80,10 @@ def trial_basis(a,xy,axis,global_modes=8,angular_modes=12,phase=None,global_fami
     radial=torch.stack((torch.ones_like(z),z,az,z*z,z*az),-1)
     dr=torch.stack((torch.zeros_like(z),torch.ones_like(z),sign,2*z,2*az),-1)
     f=w[...,None]*radial; df=(dw[...,None]*radial+w[...,None]*dr)/ell[...,None]
-    theta=torch.atan2(rel[...,1],rel[...,0])
+    central=rel.square().sum(-1)<(a[:,None,2]*1e-8).square()
+    # Avoid atan2(0,0) even in an inactive branch of forward-mode autodiff.
+    angle_rel=torch.where(central[...,None],torch.stack((torch.ones_like(x),torch.zeros_like(x)),-1),rel)
+    theta=torch.atan2(angle_rel[...,1],angle_rel[...,0])
     m=torch.arange(1,angular_modes+1,dtype=xy.dtype,device=xy.device)
     cs,sn=torch.cos(theta[...,None]*m),torch.sin(theta[...,None]*m)
     H=torch.cat((torch.ones_like(theta[...,None]),cs,sn),-1)
@@ -100,6 +103,16 @@ def trial_basis(a,xy,axis,global_modes=8,angular_modes=12,phase=None,global_fami
         angle_d=torch.cat((-torch.sin(theta[...,None]*orders)*orders,torch.cos(theta[...,None]*orders)*orders),-1)
         hh=radial_h.repeat(1,1,2)*angle
         hg=radial_d.repeat(1,1,2)[...,None]*angle[...,None]*n[...,None,:]+(radial_h.repeat(1,1,2)*angle_d/rho[...,None])[...,None]*tangent[...,None,:]
+        if central.any():
+            if phase=='outside': raise ValueError('Exterior harmonic trace is singular at the inclusion center')
+            zeta=torch.complex(rel[...,0],rel[...,1])/a[:,None,2]
+            power=torch.stack([zeta**j for j in range(1,harmonic_modes+1)],-1)
+            derivative=torch.stack([j*zeta**(j-1)/a[:,None,2] for j in range(1,harmonic_modes+1)],-1)
+            cart_value=torch.cat((power.real,power.imag),-1)
+            cart_grad=torch.stack((torch.cat((derivative.real,derivative.imag),-1),
+                torch.cat((-derivative.imag,derivative.real),-1)),-1)
+            hh=torch.where(central[...,None],cart_value,hh)
+            hg=torch.where(central[...,None,None],cart_grad,hg)
         maskgrad=torch.stack((dm if axis==0 else dm*0,dm if axis==1 else dm*0),-1)
         grad=torch.cat((grad,mask[...,None,None]*hg+hh[...,None]*maskgrad[...,None,:]),-2)
         local=torch.cat((local,mask[...,None]*hh),-1)

@@ -1,0 +1,36 @@
+{
+  "predecessor_revision": "10ca1a2",
+  "before_solver_sha256": "4919ca340418762885e7d5bed5b347f975356509841d68e3d7a146b9838d5675",
+  "current_solver_sha256": "94fbbec9e92e545aeba620b7663c78021963ad4575353a1e5658c57581ceef3d",
+  "driver_sha256": "f10c4886928f8292cfff985f817347d70aa775b2828d3bb6cdb31c95a3ce2a62",
+  "edits_sha256": "e46da7397ed6b5d4792f910baf25484edcb66ed430cfb9a0f75ea47645775649",
+  "sites_sha256": "4d716293ae7216bbc7526dbfa982429f6f8e9e7fbf050a75b5c72600e8b36efb",
+  "cases": 51,
+  "threshold_radius_ratio": 1e-08,
+  "min_evaluated_radius_ratio": 0.0018896352240981985,
+  "center_fields": [
+    0.49194490714286165,
+    1.9865958188724324,
+    0.0014004395758045623,
+    0.14624231516599448,
+    -0.015332080542346116,
+    -1.3922432292317133,
+    -1.3486269156939414,
+    -0.03474923304036681
+  ],
+  "center_q_stress": [
+    1.9865958188724324,
+    0.0014004395758045623,
+    -1.3922432292317133,
+    -1.3486269156939414,
+    -0.03474923304036681
+  ],
+  "finite_difference_q_stress": [
+    1.9865958190978805,
+    0.0014004393478206367,
+    -1.3922432291901856,
+    -1.3486269154543784,
+    -0.03474923312337749
+  ],
+  "scope": "Cartesian limit only for r/R<1e-8; published quadrature, fit, residual, FEM, direct and map sites are outside this region. Existing coefficients, errors, fields and recorded timings are retained; center queries are corrected."
+}

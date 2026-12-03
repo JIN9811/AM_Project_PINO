@@ -13,6 +13,7 @@ pairs=[(p,p.relative_to(source)) for p in files]
 pairs += [(p,p.relative_to(source)) for p in (source/'coefficients').glob('*.npz')]
 pairs += [(p,Path('diagnostics')/p.name) for p in (source/'cases').glob('*_diagnostics.json')]
 pairs += [(p,p.relative_to(source)) for p in (source/'diagnostic_refresh').rglob('*') if p.is_file()]
+pairs += [(p,p.relative_to(source)) for p in (source/'center_correction').rglob('*') if p.is_file()]
 pairs += [(p,Path('sensitivity')/p.name) for p in (ROOT/'runs/ritz_sensitivity').iterdir() if p.suffix in ['.csv','.json']]
 for name in ['ritz_development.json','ritz_development_enriched.json','ritz_development_calibrated.json']:
     p=ROOT/'runs'/name

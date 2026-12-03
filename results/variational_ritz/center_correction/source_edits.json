@@ -1,0 +1,26 @@
+[
+  {
+    "start": 4118,
+    "end": 4118,
+    "before": "",
+    "after": "central=rel.square().sum(-1)<(a[:,None,2]*1e-8).square()\n    # Avoid atan2(0,0) even in an inactive branch of forward-mode autodiff.\n    angle_rel=torch.where(central[...,None],torch.stack((torch.ones_like(x),torch.zeros_like(x)),-1),rel)\n    "
+  },
+  {
+    "start": 4136,
+    "end": 4136,
+    "before": "",
+    "after": "angle_"
+  },
+  {
+    "start": 4147,
+    "end": 4147,
+    "before": "",
+    "after": "angle_"
+  },
+  {
+    "start": 5530,
+    "end": 5530,
+    "before": "",
+    "after": "\n        if central.any():\n            if phase=='outside': raise ValueError('Exterior harmonic trace is singular at the inclusion center')\n            zeta=torch.complex(rel[...,0],rel[...,1])/a[:,None,2]\n            power=torch.stack([zeta**j for j in range(1,harmonic_modes+1)],-1)\n            derivative=torch.stack([j*zeta**(j-1)/a[:,None,2] for j in range(1,harmonic_modes+1)],-1)\n            cart_value=torch.cat((power.real,power.imag),-1)\n            cart_grad=torch.stack((torch.cat((derivative.real,derivative.imag),-1),\n                torch.cat((-derivative.imag,derivative.real),-1)),-1)\n            hh=torch.where(central[...,None],cart_value,hh)\n            hg=torch.where(central[...,None,None],cart_grad,hg)"
+  }
+]

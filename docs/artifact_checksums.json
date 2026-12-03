@@ -312,7 +312,7 @@
   "results/variational_ritz/field_ID_000_ritz.npz": "a54baa40ff27b2bf42c50fa5df3bd36e42f6ee8f0041e3bb6bcfb470946ae847",
   "results/variational_ritz/field_ID_000_ritz_only.npz": "fbe2710ba56ac5260677a77ef19e9e70cd99d5672959057bd29acb867df770ef",
   "results/variational_ritz/metadata.json": "75db5d5eee828631da9abf678e8c3a595a4657560b0312826c987d2cce761264",
-  "results/variational_ritz/packaged_evidence_sha256.json": "559634af65b7c5b8e7999dab359226e89b15157c1406eef82b1d294778034e08",
+  "results/variational_ritz/packaged_evidence_sha256.json": "84d72b81086cc70c9a4a0981bf9e1af9e757b5dcf1e0265177f5ce14867ca46f",
   "results/variational_ritz/per_case.csv": "fdcfb7c4e8202db4812b563532b625f27b61994272b1cfe58422fdd0f67cd751",
   "results/variational_ritz/point_values.csv": "6c9588fe6334956acfdda759cdfe0b2096cd3248d324e8cc5568c65a4e41934c",
   "results/variational_ritz/provenance.json": "fbfa384864df6890dea49f30292c3aee1ae07489e3e021ba2a9a8e89ea0edc79",
@@ -548,5 +548,9 @@
   "results/variational_ritz/sensitivity/provenance.json": "c8f2345edb6707c57262b65177e464f059ee89e61cef4436e62acbe0ba51e4d4",
   "results/variational_ritz/sensitivity/sensitivity.csv": "657f1c6600fec521f233791c2d92c8c6248dcb0c2de8824f2b1cb3b73abe04e2",
   "results/variational_ritz/sensitivity/settings.json": "75d0faad5410b9a785c1f0fe60ea1d9683dcbf5f5d8070b0c889c9ea68930356",
-  "notebooks/Variational_Ritz_PINO.ipynb": "7848687cfe51e38a19e58e6326a225f5fabf053ba8496313e5c0d1009e474071"
+  "notebooks/Variational_Ritz_PINO.ipynb": "99b70551ba7292a10ba5281592ae722bd9a7e5b152249d1afc75ea646868c64c",
+  "results/variational_ritz/center_correction/evaluation_sites.csv": "4d716293ae7216bbc7526dbfa982429f6f8e9e7fbf050a75b5c72600e8b36efb",
+  "results/variational_ritz/center_correction/manifest.json": "d0c4449b4ace7cebdee0c1e6fdf13b861b53980e6dfae9c8caebb92f146fd284",
+  "results/variational_ritz/center_correction/solver_before.py": "4919ca340418762885e7d5bed5b347f975356509841d68e3d7a146b9838d5675",
+  "results/variational_ritz/center_correction/source_edits.json": "e46da7397ed6b5d4792f910baf25484edcb66ed430cfb9a0f75ea47645775649"
 }

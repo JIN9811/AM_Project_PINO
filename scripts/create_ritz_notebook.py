@@ -64,7 +64,7 @@ $$J_T=\frac12\int k|\nabla T|^2,\qquad J_u=\frac12\int\varepsilon:C:\varepsilon-
 
 에너지 정류조건으로 두 선형계를 푼 뒤 $q=-k\nabla T$, $\sigma=C:\varepsilon-\beta TI$로 회복합니다.'''),
 code(r'''a=torch.tensor([[.45,.53,.14,7.,9.]],dtype=torch.float32)  # cx,cy,R,k ratio,E ratio
-query=np.array([[.50,.47],[.45+.14-.01,.53]])
+query=np.vstack(([[.50,.47],[.45+.14-.01,.53]],a[0,:2].numpy()))  # include the exact inclusion center
 nets,bases=load_models()
 xf=core.sample_points(a,cfg['test_points'],ring=True,generator=torch.Generator().manual_seed(3022))
 B=make_prior(a,'global_local',7,xf,nets,bases)
