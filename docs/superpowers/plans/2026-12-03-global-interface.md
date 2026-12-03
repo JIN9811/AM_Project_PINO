@@ -35,7 +35,7 @@ Files: experiments/global_interface/report.py, docs/GLOBAL_INTERFACE_KO.md, resu
 - [x] Generate loss, accuracy and field figures, with legends outside data areas.
 - [x] Explain formula, parameters, checkpoint selection, costs, seed scope and gains/degradation.
 - [x] Verify all results, run regression checks and review branch.
-- [ ] Commit/push to public main and verify the published revision.
+- [x] Commit/push to public main and verify the published revision.
 
 ## Execution ledger
 2026-12-03: Clean baseline validation passed (140,000 losses, 672 summary values). Ruling: use a feature branch in the user-prioritized desktop checkout; no checkout relocation. User already authorized implementation and publication, so no additional approval gate. Another GPU training is active and will not be stopped. Equal-step primary comparisons, measured wall time reported with GPU contention caveat.
@@ -63,3 +63,5 @@ New holdout interpretation: C reduced displacement error from 4.815% to 1.666% w
 Presentation completed following user feedback: explain the first improvement in the introduction; use intuitive model names and common colors across current reports, notebook and live dashboard; add scientific interpretation rather than translation. Baseline field figures were recomputed with the original weights and fit points, with maximum difference from recorded metrics equal to zero. Original sources and previous numerical results remain unchanged.
 
 Final local verification: 11 new numerical/evidence tests, 74 original checks and 9 monitor tests passed. Original, extension and new full-result validators passed. All five notebook code cells executed successfully, with an embedded plot and a fresh eight-field FEM comparison. Inspected plot legends, colorbars and dashboard results; 56 current document links resolve. Publication contains allowlisted evidence and derived figures, with 293 artifact fingerprints; optimizer states, FEM caches, source PDFs and personal paths are excluded. Public main publication is the remaining integration step.
+
+Publication completed: commit 2df0c1de9fdda2234f25638c779d549182a7f25b was fast-forwarded to main and pushed to the public JIN9811/AM_Project_PINO repository. The remote main SHA matched the local SHA, and the merged-tree evidence validator passed. GitHub Actions was triggered for the published revision; its final status is available with the repository checks. This ledger update records the completed publication.
