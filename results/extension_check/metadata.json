@@ -1,0 +1,157 @@
+{
+  "cases": [
+    {
+      "id": "homogeneous",
+      "scope": "analytic",
+      "a": [
+        0.5,
+        0.5,
+        0.15,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "anchor",
+      "scope": "ID",
+      "a": [
+        0.5,
+        0.5,
+        0.15,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "position_ID",
+      "scope": "ID",
+      "a": [
+        0.4,
+        0.6,
+        0.15,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "position_left",
+      "scope": "position OOD",
+      "a": [
+        0.24,
+        0.5,
+        0.15,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "position_right",
+      "scope": "position OOD",
+      "a": [
+        0.76,
+        0.5,
+        0.15,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "radius_small",
+      "scope": "ID",
+      "a": [
+        0.5,
+        0.5,
+        0.12,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "radius_large",
+      "scope": "radius OOD",
+      "a": [
+        0.5,
+        0.5,
+        0.25,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "conductivity_ID",
+      "scope": "ID",
+      "a": [
+        0.5,
+        0.5,
+        0.15,
+        8,
+        5
+      ]
+    },
+    {
+      "id": "conductivity_high",
+      "scope": "material OOD",
+      "a": [
+        0.5,
+        0.5,
+        0.15,
+        20,
+        5
+      ]
+    },
+    {
+      "id": "stiffness_high",
+      "scope": "material OOD",
+      "a": [
+        0.5,
+        0.5,
+        0.15,
+        5,
+        20
+      ]
+    },
+    {
+      "id": "conductivity_low",
+      "scope": "material OOD",
+      "a": [
+        0.5,
+        0.5,
+        0.15,
+        0.3,
+        5
+      ]
+    }
+  ],
+  "models": [
+    "low",
+    "high",
+    "proposed"
+  ],
+  "weights_sha256": {
+    "thermal_low": "fef3da8fc069214e07f19a681f573920e270930e1eb24222979dfa0a430b20b9",
+    "thermal_high": "7b9cc1244a7f799991bcbac1389d44d608986a9df909e4fd777b427e5b51f85c",
+    "thermal_basis": "10e126f8eec3f9e87400b18cb9af0ac1b9ab828f3b541f17e49b48b0fa59581a",
+    "mech_low": "1f1fcb69be9609bcc482675f9e57e342529349189428b70e2be50f584e066f3f",
+    "mech_high": "9990fe63ba9ddeef6f5e27f83d5c85a189dca10634dcc7a59a2cf86ce2311e19",
+    "mech_basis": "c7a228c4b240264d895583c08b458862add679960cead46382aff4637c99eca7"
+  },
+  "weights_unchanged": true,
+  "training_performed": false,
+  "online_coefficients": "refitted per input by QR; neural weights frozen",
+  "fem": [
+    384,
+    48,
+    96
+  ],
+  "coarse_fem": [
+    192,
+    24,
+    48
+  ],
+  "query_points": 2048,
+  "seed": 20261203,
+  "seconds": 79.4559247000143,
+  "torch": "2.11.0+cu128",
+  "point_fem": "P1 interpolation for T,u; constant element q; constant strain minus interpolated thermal stress",
+  "status": "completed"
+}

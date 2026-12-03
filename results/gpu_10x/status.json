@@ -1,0 +1,13 @@
+{
+  "status": "completed",
+  "phase": "completed",
+  "started": "2026-12-03T15:33:59+09:00",
+  "updated": "2026-12-03T16:52:02+09:00",
+  "output": "results/gpu_10x",
+  "phase_started": "2026-12-03T16:49:32+09:00",
+  "log": "results/gpu_10x\\evaluation_cpu.log",
+  "last_log_line": "Saved benchmark to results/gpu_10x",
+  "phase_exit_code": 0,
+  "training_completed": "2026-12-03T16:49:32+09:00",
+  "completed": "2026-12-03T16:52:02+09:00"
+}

@@ -1,0 +1,20 @@
+name: Verify recorded experiment
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate complete experiment records
+        run: python scripts/validate_results.py
+      - name: Test monitoring semantics
+        run: python -m unittest discover -s monitor -p test_monitor.py -v
+      - name: Verify explicit-input and analytical checks
+        run: python scripts/validate_extension.py
+      - name: Check evaluation command and saved models
+        run: python scripts/run_experiment.py --mode evaluate --output runs/ci_dry_run --dry-run

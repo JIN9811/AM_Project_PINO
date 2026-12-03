@@ -1,0 +1,13 @@
+[
+  {"id":"homogeneous", "scope":"analytic", "a":[0.5,0.5,0.15,1,1]},
+  {"id":"anchor", "scope":"ID", "a":[0.5,0.5,0.15,5,5]},
+  {"id":"position_ID", "scope":"ID", "a":[0.4,0.6,0.15,5,5]},
+  {"id":"position_left", "scope":"position OOD", "a":[0.24,0.5,0.15,5,5]},
+  {"id":"position_right", "scope":"position OOD", "a":[0.76,0.5,0.15,5,5]},
+  {"id":"radius_small", "scope":"ID", "a":[0.5,0.5,0.12,5,5]},
+  {"id":"radius_large", "scope":"radius OOD", "a":[0.5,0.5,0.25,5,5]},
+  {"id":"conductivity_ID", "scope":"ID", "a":[0.5,0.5,0.15,8,5]},
+  {"id":"conductivity_high", "scope":"material OOD", "a":[0.5,0.5,0.15,20,5]},
+  {"id":"stiffness_high", "scope":"material OOD", "a":[0.5,0.5,0.15,5,20]},
+  {"id":"conductivity_low", "scope":"material OOD", "a":[0.5,0.5,0.15,0.3,5]}
+]
